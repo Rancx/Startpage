@@ -14,6 +14,10 @@ export class GridEngine {
     this.containerH = h;
   }
 
+  private clamp(value: number, min: number, max: number): number {
+    return Math.max(min, Math.min(value, max));
+  }
+
   get cellW(): number {
     return (this.containerW - this.config.margin * 2) / this.config.columns;
   }
@@ -49,22 +53,35 @@ export class GridEngine {
   }
 
   snapPixelToGrid(px: number, py: number, pw: number, ph: number): GridRect {
+    const rawW = pw / this.cellW;
+    const rawH = ph / this.cellH;
+
     if (!this.config.snapEnabled) {
+      const gridW = this.clamp(rawW, 1, this.config.columns);
+      const gridH = this.clamp(rawH, 1, this.config.rows);
+      const maxX = Math.max(0, this.config.columns - gridW);
+      const maxY = Math.max(0, this.config.rows - gridH);
+
       return {
-        gridX: (px - this.originX) / this.cellW,
-        gridY: (py - this.originY) / this.cellH,
-        gridW: pw / this.cellW,
-        gridH: ph / this.cellH,
+        gridX: this.clamp((px - this.originX) / this.cellW, 0, maxX),
+        gridY: this.clamp((py - this.originY) / this.cellH, 0, maxY),
+        gridW,
+        gridH,
       };
     }
-    const { col, row } = this.pixelToGrid(px, py);
-    const w = Math.round(pw / this.cellW);
-    const h = Math.round(ph / this.cellH);
+
+    const w = this.clamp(Math.round(rawW), 1, this.config.columns);
+    const h = this.clamp(Math.round(rawH), 1, this.config.rows);
+    const maxCol = Math.max(0, this.config.columns - w);
+    const maxRow = Math.max(0, this.config.rows - h);
+    const col = this.clamp(Math.round((px - this.originX) / this.cellW), 0, maxCol);
+    const row = this.clamp(Math.round((py - this.originY) / this.cellH), 0, maxRow);
+
     return {
       gridX: col,
       gridY: row,
-      gridW: Math.max(1, w),
-      gridH: Math.max(1, h),
+      gridW: w,
+      gridH: h,
     };
   }
 

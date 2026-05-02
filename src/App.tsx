@@ -36,14 +36,15 @@ export default function App() {
 
   const handleDragEnd = useCallback(
     (widgetId: string) => (pos: GridRect) => {
-      const widgets = config.widgets.map((w) =>
+      const widgets = useConfigStore.getState().config.widgets.map((w) =>
         w.id === widgetId
           ? { ...w, gridX: pos.gridX, gridY: pos.gridY, gridW: pos.gridW, gridH: pos.gridH }
           : w
       );
       updateConfig({ widgets });
+      void useConfigStore.getState().save();
     },
-    [config.widgets, updateConfig]
+    [updateConfig]
   );
 
   if (!loaded) {

@@ -1,5 +1,5 @@
-import React, { useRef, useCallback } from 'react';
-import { GridRect } from '../modules/layout/types';
+import React, { useRef, useCallback, useState } from 'react';
+import { GridRect, PixelRect } from '../modules/layout/types';
 import { GridEngine } from '../modules/layout/gridEngine';
 
 interface Props {
@@ -13,6 +13,9 @@ interface Props {
   style?: React.CSSProperties;
 }
 
+const DRAG_THRESHOLD = 3;
+const INTERACTIVE_SELECTOR = 'button, input, select, a, textarea, [role="button"]';
+
 export const Draggable: React.FC<Props> = ({
   engine,
   gridPos,
@@ -24,80 +27,108 @@ export const Draggable: React.FC<Props> = ({
   style,
 }) => {
   const dragRef = useRef<{
-    isDragging: boolean;
+    pointerId: number;
     startX: number;
     startY: number;
-    startGrid: GridRect;
+    startPixel: PixelRect;
+    latestGrid: GridRect;
+    hasMoved: boolean;
   } | null>(null);
+  const [dragPreview, setDragPreview] = useState({
+    active: false,
+    dx: 0,
+    dy: 0,
+  });
 
   const pixel = engine.gridToPixel(gridPos);
 
-  const handleMouseDown = useCallback(
-    (e: React.MouseEvent) => {
-      if (locked || !editMode) return;
-      if ((e.target as HTMLElement).closest('button, input, select, a, textarea')) return;
+  const finishDrag = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const drag = dragRef.current;
+      if (!drag || drag.pointerId !== e.pointerId) return;
+
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+
+      dragRef.current = null;
+      setDragPreview({ active: false, dx: 0, dy: 0 });
+
+      if (drag.hasMoved) {
+        onDragEnd(drag.latestGrid);
+      }
+    },
+    [onDragEnd]
+  );
+
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (locked || !editMode || e.button !== 0) return;
+      if ((e.target as HTMLElement).closest(INTERACTIVE_SELECTOR)) return;
       e.preventDefault();
 
-      const el = e.currentTarget as HTMLElement;
+      const startPixel = engine.gridToPixel(gridPos);
       dragRef.current = {
-        isDragging: true,
+        pointerId: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
-        startGrid: { ...gridPos },
+        startPixel,
+        latestGrid: { ...gridPos },
+        hasMoved: false,
       };
 
-      const handleMouseMove = (ev: MouseEvent) => {
-        if (!dragRef.current?.isDragging) return;
-        const dx = ev.clientX - dragRef.current.startX;
-        const dy = ev.clientY - dragRef.current.startY;
-        const newX = pixel.x + dx;
-        const newY = pixel.y + dy;
-        const snapped = engine.snapPixelToGrid(newX, newY, pixel.w, pixel.h);
-        el.style.left = `${engine.gridToPixel(snapped).x}px`;
-        el.style.top = `${engine.gridToPixel(snapped).y}px`;
-        el.style.zIndex = '1000';
-        el.style.transition = 'none';
-      };
-
-      const handleMouseUp = (ev: MouseEvent) => {
-        if (!dragRef.current?.isDragging) return;
-        window.removeEventListener('mousemove', handleMouseMove);
-        window.removeEventListener('mouseup', handleMouseUp);
-
-        const dx = ev.clientX - dragRef.current.startX;
-        const dy = ev.clientY - dragRef.current.startY;
-        const newX = pixel.x + dx;
-        const newY = pixel.y + dy;
-        const snapped = engine.snapPixelToGrid(newX, newY, pixel.w, pixel.h);
-
-        el.style.left = '';
-        el.style.top = '';
-        el.style.zIndex = '';
-        el.style.transition = '';
-
-        dragRef.current = null;
-        onDragEnd(snapped);
-      };
-
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
+      e.currentTarget.setPointerCapture(e.pointerId);
     },
-    [locked, editMode, engine, pixel, gridPos, onDragEnd]
+    [locked, editMode, engine, gridPos]
+  );
+
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const drag = dragRef.current;
+      if (!drag || drag.pointerId !== e.pointerId) return;
+
+      const dx = e.clientX - drag.startX;
+      const dy = e.clientY - drag.startY;
+
+      if (!drag.hasMoved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+
+      drag.hasMoved = true;
+      drag.latestGrid = engine.snapPixelToGrid(
+        drag.startPixel.x + dx,
+        drag.startPixel.y + dy,
+        drag.startPixel.w,
+        drag.startPixel.h
+      );
+      setDragPreview({ active: true, dx, dy });
+
+      e.preventDefault();
+    },
+    [engine]
   );
 
   return (
     <div
-      onMouseDown={handleMouseDown}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={finishDrag}
+      onPointerCancel={finishDrag}
       className={className}
       style={{
+        ...style,
         position: 'absolute',
         left: pixel.x,
         top: pixel.y,
         width: pixel.w,
         height: pixel.h,
-        cursor: editMode && !locked ? 'grab' : 'default',
+        transform: dragPreview.active
+          ? `translate3d(${dragPreview.dx}px, ${dragPreview.dy}px, 0)`
+          : style?.transform,
+        zIndex: dragPreview.active ? 1000 : style?.zIndex,
+        transition: dragPreview.active ? 'none' : style?.transition,
+        cursor: editMode && !locked ? (dragPreview.active ? 'grabbing' : 'grab') : style?.cursor ?? 'default',
+        touchAction: editMode && !locked ? 'none' : style?.touchAction,
+        willChange: dragPreview.active ? 'transform' : style?.willChange,
         ...(editMode && !locked ? { outline: '1px dashed rgba(255,255,255,0.25)', outlineOffset: '-1px' } : {}),
-        ...style,
       }}
     >
       {children}

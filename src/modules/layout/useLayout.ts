@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback, useEffect } from 'react';
+import { useRef, useState, useCallback, useEffect, useMemo } from 'react';
 import { GridEngine } from './gridEngine';
 import { GridConfig, GridRect, PixelRect } from './types';
 import { useConfigStore } from '../../stores/configStore';
@@ -6,27 +6,36 @@ import { useConfigStore } from '../../stores/configStore';
 export function useLayout() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerSize, setContainerSize] = useState({ w: 1920, h: 1080 });
-  const [scale, setScale] = useState(1);
-  const engineRef = useRef<GridEngine | null>(null);
 
   const layoutConfig = useConfigStore((s) => s.config.layout);
 
-  const gridConfig: GridConfig = {
-    columns: layoutConfig.gridColumns,
-    rows: layoutConfig.gridRows,
-    margin: layoutConfig.pageMargin,
-    topPadding: layoutConfig.topPadding,
-    snapEnabled: layoutConfig.gridSnap,
-  };
+  const gridConfig: GridConfig = useMemo(
+    () => ({
+      columns: layoutConfig.gridColumns,
+      rows: layoutConfig.gridRows,
+      margin: layoutConfig.pageMargin,
+      topPadding: layoutConfig.topPadding,
+      snapEnabled: layoutConfig.gridSnap,
+    }),
+    [
+      layoutConfig.gridColumns,
+      layoutConfig.gridRows,
+      layoutConfig.pageMargin,
+      layoutConfig.topPadding,
+      layoutConfig.gridSnap,
+    ]
+  );
 
-  if (!engineRef.current) {
-    engineRef.current = new GridEngine(gridConfig);
-  }
-  const engine = engineRef.current;
+  const engine = useMemo(() => {
+    const nextEngine = new GridEngine(gridConfig);
+    nextEngine.updateContainer(containerSize.w, containerSize.h);
+    return nextEngine;
+  }, [gridConfig, containerSize.w, containerSize.h]);
 
-  useEffect(() => {
-    engineRef.current = new GridEngine(gridConfig);
-  }, [layoutConfig.gridColumns, layoutConfig.gridRows, layoutConfig.pageMargin, layoutConfig.topPadding]);
+  const scale = useMemo(
+    () => Math.min(containerSize.w / 1920, containerSize.h / 1080),
+    [containerSize.h, containerSize.w]
+  );
 
   useEffect(() => {
     const el = containerRef.current;
@@ -36,45 +45,34 @@ export function useLayout() {
       for (const entry of entries) {
         const { width, height } = entry.contentRect;
         setContainerSize({ w: width, h: height });
-        const eng = engineRef.current;
-        if (eng) {
-          eng.updateContainer(width, height);
-          setScale(Math.min(width / 1920, height / 1080));
-        }
       }
     });
 
     observer.observe(el);
-    const eng = engineRef.current;
-    if (eng) {
-      eng.updateContainer(el.clientWidth, el.clientHeight);
-      setContainerSize({ w: el.clientWidth, h: el.clientHeight });
-    }
+    setContainerSize({ w: el.clientWidth, h: el.clientHeight });
 
     return () => observer.disconnect();
   }, []);
 
   const toPixel = useCallback(
     (grid: GridRect): PixelRect => {
-      const eng = engineRef.current!;
-      return eng.gridToPixel(grid);
+      return engine.gridToPixel(grid);
     },
-    [containerSize]
+    [engine]
   );
 
   const toGrid = useCallback(
     (px: number, py: number, pw: number, ph: number): GridRect => {
-      const eng = engineRef.current!;
-      return eng.snapPixelToGrid(px, py, pw, ph);
+      return engine.snapPixelToGrid(px, py, pw, ph);
     },
-    [containerSize]
+    [engine]
   );
 
   return {
     containerRef,
     containerSize,
     scale,
-    engine: engineRef.current!,
+    engine,
     toPixel,
     toGrid,
   };
