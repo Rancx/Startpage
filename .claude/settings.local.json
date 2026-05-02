@@ -9,7 +9,10 @@
       "Bash(npx tsc *)",
       "Bash(npx vite *)",
       "Bash(chmod +x scripts/build-extension.sh)",
-      "Bash(bash *)"
+      "Bash(bash *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5173)",
+      "Bash(python3 *)",
+      "Bash(pip install *)"
     ]
   }
 }
