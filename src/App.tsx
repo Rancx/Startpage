@@ -6,12 +6,18 @@ import { Draggable } from './components/Draggable';
 import { Clock } from './modules/clock/Clock';
 import { SearchBar } from './modules/search/SearchBar';
 import { ShortcutGrid } from './modules/shortcuts/ShortcutGrid';
+import { CalendarWidget } from './modules/widgets/calendar/CalendarWidget';
+import { WeatherWidget } from './modules/widgets/weather/WeatherWidget';
+import { CountdownWidget } from './modules/widgets/countdown/CountdownWidget';
 import { GridRect } from './modules/layout/types';
 
 const widgetComponents: Record<string, React.FC> = {
   clock: Clock,
   search: SearchBar,
   shortcuts: ShortcutGrid,
+  calendar: CalendarWidget,
+  weather: WeatherWidget,
+  countdown: CountdownWidget,
 };
 
 export default function App() {
@@ -21,9 +27,7 @@ export default function App() {
   const updateConfig = useConfigStore((s) => s.updateConfig);
   const { containerRef, engine } = useLayout();
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
 
   const handleDragEnd = useCallback(
     (widgetId: string) => (pos: GridRect) => {
