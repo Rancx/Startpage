@@ -1,17 +1,41 @@
-import { useEffect } from 'react';
+import { useEffect, useCallback } from 'react';
 import { useConfigStore } from './stores/configStore';
 import { useLayout } from './modules/layout/useLayout';
 import { BackgroundLayer } from './components/BackgroundLayer';
+import { Draggable } from './components/Draggable';
+import { Clock } from './modules/clock/Clock';
+import { SearchBar } from './modules/search/SearchBar';
+import { ShortcutGrid } from './modules/shortcuts/ShortcutGrid';
+import { GridRect } from './modules/layout/types';
+
+const widgetComponents: Record<string, React.FC> = {
+  clock: Clock,
+  search: SearchBar,
+  shortcuts: ShortcutGrid,
+};
 
 export default function App() {
   const loaded = useConfigStore((s) => s.loaded);
   const load = useConfigStore((s) => s.load);
   const config = useConfigStore((s) => s.config);
-  const { containerRef } = useLayout();
+  const updateConfig = useConfigStore((s) => s.updateConfig);
+  const { containerRef, engine } = useLayout();
 
   useEffect(() => {
     load();
   }, [load]);
+
+  const handleDragEnd = useCallback(
+    (widgetId: string) => (pos: GridRect) => {
+      const widgets = config.widgets.map((w) =>
+        w.id === widgetId
+          ? { ...w, gridX: pos.gridX, gridY: pos.gridY, gridW: pos.gridW, gridH: pos.gridH }
+          : w
+      );
+      updateConfig({ widgets });
+    },
+    [config.widgets, updateConfig]
+  );
 
   if (!loaded) {
     return (
@@ -29,15 +53,29 @@ export default function App() {
     >
       <BackgroundLayer />
 
-      {/* Centered placeholder - modules will be added in later stages */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div className="text-center">
-          <h1 className="text-4xl font-light text-white/80 mb-2">StartPage</h1>
-          <p className="text-sm text-white/30">
-            {config.app.editMode ? '编辑模式' : '使用模式'}
-          </p>
-        </div>
-      </div>
+      {config.widgets
+        .filter((w) => w.visible !== false)
+        .map((widget) => {
+          const Component = widgetComponents[widget.type];
+          if (!Component) return null;
+          return (
+            <Draggable
+              key={widget.id}
+              engine={engine}
+              gridPos={{
+                gridX: widget.gridX,
+                gridY: widget.gridY,
+                gridW: widget.gridW,
+                gridH: widget.gridH,
+              }}
+              onDragEnd={handleDragEnd(widget.id)}
+              locked={widget.locked}
+              editMode={config.app.editMode}
+            >
+              <Component />
+            </Draggable>
+          );
+        })}
     </div>
   );
 }
