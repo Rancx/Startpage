@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 import { useConfigStore } from './stores/configStore';
 import { useLayout } from './modules/layout/useLayout';
 import { BackgroundLayer } from './components/BackgroundLayer';
@@ -9,7 +9,10 @@ import { ShortcutGrid } from './modules/shortcuts/ShortcutGrid';
 import { CalendarWidget } from './modules/widgets/calendar/CalendarWidget';
 import { WeatherWidget } from './modules/widgets/weather/WeatherWidget';
 import { CountdownWidget } from './modules/widgets/countdown/CountdownWidget';
+import { ParticleCanvas } from './modules/background/ParticleCanvas';
+import { SettingsPanel } from './modules/settings/SettingsPanel';
 import { GridRect } from './modules/layout/types';
+import { Settings } from 'lucide-react';
 
 const widgetComponents: Record<string, React.FC> = {
   clock: Clock,
@@ -25,7 +28,9 @@ export default function App() {
   const load = useConfigStore((s) => s.load);
   const config = useConfigStore((s) => s.config);
   const updateConfig = useConfigStore((s) => s.updateConfig);
+  const save = useConfigStore((s) => s.save);
   const { containerRef, engine } = useLayout();
+  const [showSettings, setShowSettings] = useState(false);
 
   useEffect(() => { load(); }, [load]);
 
@@ -56,6 +61,7 @@ export default function App() {
       style={{ userSelect: 'none' }}
     >
       <BackgroundLayer />
+      <ParticleCanvas />
 
       {config.widgets
         .filter((w) => w.visible !== false)
@@ -80,6 +86,19 @@ export default function App() {
             </Draggable>
           );
         })}
+
+      {/* Settings button */}
+      {!showSettings && (
+        <button
+          onClick={() => setShowSettings(true)}
+          className="fixed bottom-5 right-5 z-50 p-3 rounded-full bg-white/8 hover:bg-white/15 backdrop-blur-md transition-colors border border-white/8 shadow-lg"
+          title="设置"
+        >
+          <Settings size={18} className="text-white/50" />
+        </button>
+      )}
+
+      {showSettings && <SettingsPanel onClose={() => { setShowSettings(false); save(); }} />}
     </div>
   );
 }
