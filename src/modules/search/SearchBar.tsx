@@ -169,8 +169,12 @@ export const SearchBar: React.FC = () => {
 
         {showDropdownContent && (
           <div
-            className="absolute left-0 right-0 z-40 mt-1 overflow-hidden rounded-lg border border-white/10 bg-zinc-900/[0.96] shadow-2xl backdrop-blur-xl"
-            style={{ backdropFilter: 'blur(20px)' }}
+            className="absolute left-0 right-0 z-40 mt-1 overflow-hidden rounded-lg shadow-2xl"
+            style={{
+              backgroundColor: 'rgba(255,255,255,0.08)',
+              border: '1px solid rgba(255,255,255,0.1)',
+              backdropFilter: 'blur(12px)',
+            }}
           >
             {!query.trim() && hasHistory && (
               <div>
