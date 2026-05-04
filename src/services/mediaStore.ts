@@ -1,12 +1,12 @@
-// Large media storage kept OUTSIDE the reactive Zustand store
-// to avoid expensive shallow comparisons on multi-MB base64 strings.
-// Uses IndexedDB for persistence (no size limit).
-const imageStore: { current: string } = { current: '' };
-const videoStore: { current: string } = { current: '' };
-
+// Media storage: raw blobs in IndexedDB (no base64 encoding/decoding overhead)
+// Blob URLs are created ONCE and reused across renders.
 const DB_NAME = 'startpage-media';
 const DB_VERSION = 1;
 const STORE_NAME = 'media';
+
+// In-memory blob URLs — recreated on page load, reused during session
+let currentVideoBlobUrl: string | null = null;
+let currentImageBlobUrl: string | null = null;
 
 function openDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -21,93 +21,128 @@ function openDB(): Promise<IDBDatabase> {
   });
 }
 
-async function persistOne(key: string, value: string) {
+async function storeBlob(key: string, blob: Blob): Promise<void> {
   try {
     const db = await openDB();
     const tx = db.transaction(STORE_NAME, 'readwrite');
-    const store = tx.objectStore(STORE_NAME);
-    if (value) {
-      store.put(value, key);
-    } else {
-      store.delete(key);
-    }
+    tx.objectStore(STORE_NAME).put(blob, key);
     db.close();
   } catch { /* IndexedDB unavailable */ }
 }
 
-async function restoreOne(key: string): Promise<string> {
+async function loadBlob(key: string): Promise<Blob | null> {
   try {
     const db = await openDB();
-    const tx = db.transaction(STORE_NAME, 'readonly');
-    const store = tx.objectStore(STORE_NAME);
-    const req = store.get(key);
     return new Promise((resolve) => {
-      req.onsuccess = () => resolve(req.result || '');
-      req.onerror = () => resolve('');
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).get(key);
+      req.onsuccess = () => resolve(req.result instanceof Blob ? req.result : null);
+      req.onerror = () => resolve(null);
       tx.oncomplete = () => db.close();
     });
   } catch {
-    return '';
+    return null;
   }
+}
+
+async function removeBlob(key: string): Promise<void> {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(key);
+    db.close();
+  } catch { /* ignore */ }
 }
 
 export const mediaStore = {
-  setImage(base64: string) {
-    imageStore.current = base64;
-    persistOne('image', base64);
+  // Store video as raw Blob (from File upload), create blob URL immediately
+  async setVideo(file: File): Promise<string> {
+    // Revoke previous blob URL
+    if (currentVideoBlobUrl) URL.revokeObjectURL(currentVideoBlobUrl);
+    currentVideoBlobUrl = URL.createObjectURL(file);
+    await storeBlob('video', file);
+    return currentVideoBlobUrl;
   },
-  getImage(): string { return imageStore.current; },
-  setVideo(base64: string) {
-    videoStore.current = base64;
-    persistOne('video', base64);
-  },
-  getVideo(): string { return videoStore.current; },
 
-  exportMedia(): { image?: string; video?: string } {
+  getVideoUrl(): string | null {
+    return currentVideoBlobUrl;
+  },
+
+  // Image: store as Blob too, but also keep base64 for export compatibility
+  async setImage(file: File): Promise<string> {
+    if (currentImageBlobUrl) URL.revokeObjectURL(currentImageBlobUrl);
+    currentImageBlobUrl = URL.createObjectURL(file);
+    await storeBlob('image', file);
+    return currentImageBlobUrl;
+  },
+
+  getImageUrl(): string | null {
+    return currentImageBlobUrl;
+  },
+
+  // Recover blob URLs from IndexedDB on page load
+  async restore(): Promise<{ videoUrl: string | null; imageUrl: string | null }> {
+    const [videoBlob, imageBlob] = await Promise.all([loadBlob('video'), loadBlob('image')]);
+    if (videoBlob) {
+      if (currentVideoBlobUrl) URL.revokeObjectURL(currentVideoBlobUrl);
+      currentVideoBlobUrl = URL.createObjectURL(videoBlob);
+    }
+    if (imageBlob) {
+      if (currentImageBlobUrl) URL.revokeObjectURL(currentImageBlobUrl);
+      currentImageBlobUrl = URL.createObjectURL(imageBlob);
+    }
+    return { videoUrl: currentVideoBlobUrl, imageUrl: currentImageBlobUrl };
+  },
+
+  // Export: convert stored blobs back to base64 for JSON export
+  async exportMedia(): Promise<{ image?: string; video?: string }> {
     const result: { image?: string; video?: string } = {};
-    if (imageStore.current) result.image = imageStore.current;
-    if (videoStore.current) result.video = videoStore.current;
+    const [videoBlob, imageBlob] = await Promise.all([loadBlob('video'), loadBlob('image')]);
+    if (imageBlob) result.image = await blobToBase64(imageBlob);
+    if (videoBlob) result.video = await blobToBase64(videoBlob);
     return result;
   },
 
-  importMedia(data: { image?: string; video?: string }) {
-    if (data.image) { imageStore.current = data.image; persistOne('image', data.image); }
-    if (data.video) { videoStore.current = data.video; persistOne('video', data.video); }
+  // Import: convert base64 back to blobs
+  async importMedia(data: { image?: string; video?: string }) {
+    if (data.video) {
+      if (currentVideoBlobUrl) URL.revokeObjectURL(currentVideoBlobUrl);
+      const blob = base64ToBlob(data.video);
+      currentVideoBlobUrl = URL.createObjectURL(blob);
+      await storeBlob('video', blob);
+    }
+    if (data.image) {
+      if (currentImageBlobUrl) URL.revokeObjectURL(currentImageBlobUrl);
+      const blob = base64ToBlob(data.image);
+      currentImageBlobUrl = URL.createObjectURL(blob);
+      await storeBlob('image', blob);
+    }
   },
 
   clear() {
-    imageStore.current = '';
-    videoStore.current = '';
-    persistOne('image', '');
-    persistOne('video', '');
+    if (currentVideoBlobUrl) URL.revokeObjectURL(currentVideoBlobUrl);
+    if (currentImageBlobUrl) URL.revokeObjectURL(currentImageBlobUrl);
+    currentVideoBlobUrl = null;
+    currentImageBlobUrl = null;
+    removeBlob('video');
+    removeBlob('image');
   },
 };
 
-function mimeFromDataUrl(dataUrl: string): string {
-  const m = /^data:([^;]+)/.exec(dataUrl);
-  return m ? m[1] : 'application/octet-stream';
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.readAsDataURL(blob);
+  });
 }
 
-export function base64ToBlobUrl(base64: string, mime: string): string {
+function base64ToBlob(base64: string): Blob {
+  const mimeMatch = /^data:([^;]+)/.exec(base64);
+  const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
   const byteString = atob(base64.split(',')[1] || '');
   const ab = new ArrayBuffer(byteString.length);
   const ia = new Uint8Array(ab);
-  for (let i = 0; i < byteString.length; i++) {
-    ia[i] = byteString.charCodeAt(i);
-  }
-  return URL.createObjectURL(new Blob([ab], { type: mime }));
-}
-
-// Restore blob URLs from persisted base64 on page load
-export async function restoreMediaFromStore() {
-  const imgData = await restoreOne('image');
-  if (imgData) imageStore.current = imgData;
-  const vidData = await restoreOne('video');
-  if (vidData) videoStore.current = vidData;
-}
-
-export function blobUrlFromStore(type: 'image' | 'video'): string | null {
-  const base64 = type === 'image' ? imageStore.current : videoStore.current;
-  if (!base64) return null;
-  return base64ToBlobUrl(base64, mimeFromDataUrl(base64));
+  for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+  return new Blob([ab], { type: mime });
 }

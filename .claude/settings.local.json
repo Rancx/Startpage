@@ -12,7 +12,19 @@
       "Bash(bash *)",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5173)",
       "Bash(python3 *)",
-      "Bash(pip install *)"
+      "Bash(pip install *)",
+      "Bash(npm run *)",
+      "Bash(npx playwright *)",
+      "Bash(curl -s -o /tmp/startpage-current.png http://localhost:5173/)",
+      "Bash(curl -s http://localhost:5173/)",
+      "Bash(curl -s -I \"https://suggestqueries.google.com/complete/search?client=chrome&q=hello\")",
+      "Bash(curl -s \"https://suggestqueries.google.com/complete/search?client=chrome&q=hello\")",
+      "Bash(curl -s -I -H \"Origin: http://localhost:5173\" \"https://suggestqueries.google.com/complete/search?client=chrome&q=hello\")",
+      "Bash(curl -s \"https://suggestqueries.google.com/complete/search?client=chrome&q=hello&jsonp=testCallback\")",
+      "Bash(git *)",
+      "WebSearch",
+      "Bash(python *)",
+      "Bash(zip -r ../StartPage-v1.0.0.zip .)"
     ]
   }
 }

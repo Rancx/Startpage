@@ -1096,7 +1096,7 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                             // Use blob URL in config (lightweight, fast)
                             const blobUrl = URL.createObjectURL(file);
                             updateConfig({ background: { ...config.background, imageUrl: blobUrl } });
-                            // Compress and store base64 separately for persistence
+                            // Compress and store as Blob for instant restore
                             const img = new Image();
                             img.onload = () => {
                               const MAX = 1920;
@@ -1111,7 +1111,9 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                               canvas.height = height;
                               const ctx = canvas.getContext('2d');
                               if (ctx) ctx.drawImage(img, 0, 0, width, height);
-                              mediaStore.setImage(canvas.toDataURL('image/jpeg', 0.85));
+                              canvas.toBlob((blob) => {
+                                if (blob) void mediaStore.setImage(new File([blob], 'bg.jpg', { type: 'image/jpeg' }));
+                              }, 'image/jpeg', 0.85);
                             };
                             img.src = blobUrl;
                             e.target.value = '';
@@ -1168,21 +1170,14 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                         <input
                           type="file"
                           accept="video/*"
-                          onChange={(e) => {
+                          onChange={async (e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
-                            // Revoke old blob URL to free memory
                             const oldUrl = config.background.videoUrl;
                             if (oldUrl.startsWith('blob:')) URL.revokeObjectURL(oldUrl);
-                            // Use blob URL in config (lightweight, fast)
-                            const blobUrl = URL.createObjectURL(file);
+                            // Store raw Blob in IndexedDB, get blob URL instantly
+                            const blobUrl = await mediaStore.setVideo(file);
                             updateConfig({ background: { ...config.background, videoUrl: blobUrl } });
-                            // Store base64 separately for persistence
-                            const reader = new FileReader();
-                            reader.onloadend = () => {
-                              mediaStore.setVideo(reader.result as string);
-                            };
-                            reader.readAsDataURL(file);
                             e.target.value = '';
                           }}
                           className="text-sm text-white/[0.45] file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-1 file:text-xs file:text-white/[0.65] hover:file:bg-white/20"

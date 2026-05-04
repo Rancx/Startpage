@@ -5,7 +5,7 @@ import { KNOWN_SUGGEST_URLS } from '../types/search';
 import type { Shortcut, ShortcutCategory } from '../types/shortcut';
 import { mergeFreeItems } from '../modules/layout/freeLayout';
 import { getStorage } from '../services/storage';
-import { blobUrlFromStore, mediaStore, restoreMediaFromStore } from '../services/mediaStore';
+import { mediaStore } from '../services/mediaStore';
 
 const STORAGE_KEY = 'app-config';
 const FAST_BOOT_KEY = 'startpage:fastboot';
@@ -132,20 +132,20 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
 
   load: async () => {
     const storage = getStorage();
-    const saved = await storage.get<FullConfig>(STORAGE_KEY);
-    await restoreMediaFromStore();
+    const [saved, { videoUrl, imageUrl }] = await Promise.all([
+      storage.get<FullConfig>(STORAGE_KEY),
+      mediaStore.restore(),
+    ]);
 
     if (saved) {
       const merged = mergeConfig(saved);
-      // Restore blob URLs from IndexedDB
+      // Restore blob URLs from IndexedDB blobs
       const bg = merged.background;
-      if (bg.type === 'image' && !bg.imageUrl) {
-        const blobUrl = blobUrlFromStore('image');
-        if (blobUrl) merged.background = { ...bg, imageUrl: blobUrl };
+      if (bg.type === 'image' && imageUrl && !bg.imageUrl) {
+        merged.background = { ...bg, imageUrl };
       }
-      if (bg.type === 'video' && !bg.videoUrl) {
-        const blobUrl = blobUrlFromStore('video');
-        if (blobUrl) merged.background = { ...bg, videoUrl: blobUrl };
+      if (bg.type === 'video' && videoUrl && !bg.videoUrl) {
+        merged.background = { ...merged.background, videoUrl };
       }
       set({ config: merged });
       writeFastBoot(merged);
@@ -184,11 +184,10 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
       const data = JSON.parse(json);
       if (!data.version) return false;
       if (data._media) {
-        mediaStore.importMedia(data._media);
+        await mediaStore.importMedia(data._media);
         delete data._media;
       }
-      const merged = mergeConfig(data);
-      set({ config: merged });
+      set({ config: mergeConfig(data) });
       await get().save();
       return true;
     } catch { return false; }
@@ -196,7 +195,7 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
 
   exportConfig: async () => {
     const config = get().config;
-    const media = mediaStore.exportMedia();
+    const media = await mediaStore.exportMedia();
     const exportData: Record<string, unknown> = { ...config, exportedAt: new Date().toISOString() };
     const bg = exportData.background as Record<string, unknown>;
     if (bg.imageUrl && String(bg.imageUrl).startsWith('blob:')) {

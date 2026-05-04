@@ -7,6 +7,14 @@
     "newtab": "src/entries/newtab.html"
   },
   "permissions": ["storage"],
+  "host_permissions": [
+    "https://suggestqueries.google.com/*",
+    "https://api.bing.com/*",
+    "https://duckduckgo.com/*",
+    "https://search.yahoo.com/*",
+    "https://suggestion.baidu.com/*",
+    "https://suggest.yandex.com/*"
+  ],
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
