@@ -26,11 +26,11 @@ export interface SearchConfig {
 
 export const KNOWN_SUGGEST_URLS: Record<string, string> = {
   'google.com': 'https://suggestqueries.google.com/complete/search?client=chrome&q={query}&jsonp={callback}',
-  'bing.com': 'https://api.bing.com/osjson.aspx?query={query}&JsonType=callback&JsonCallback={callback}',
-  'duckduckgo.com': 'https://duckduckgo.com/ac/?q={query}&type=list&callback={callback}',
+  'bing.com': 'https://api.bing.com/osjson.aspx?query={query}',
+  'duckduckgo.com': 'https://duckduckgo.com/ac/?q={query}&type=list',
   'yahoo.com': 'https://search.yahoo.com/sugg/gossip/gossip-us-ura/?output=jsonp&command={query}&callback={callback}',
   'baidu.com': 'https://suggestion.baidu.com/su?wd={query}&cb={callback}',
-  'yandex.com': 'https://suggest.yandex.com/suggest-ff.cgi?part={query}&callback={callback}',
+  'yandex.com': 'https://suggest.yandex.com/suggest-ff.cgi?part={query}',
 };
 
 export const DEFAULT_SEARCH_ENGINES: SearchEngine[] = [
@@ -44,14 +44,14 @@ export const DEFAULT_SEARCH_ENGINES: SearchEngine[] = [
   {
     id: 'bing', name: 'Bing', icon: 'B',
     templateUrl: 'https://www.bing.com/search?q={query}',
-    suggestUrl: 'https://api.bing.com/osjson.aspx?query={query}&JsonType=callback&JsonCallback={callback}',
+    suggestUrl: 'https://api.bing.com/osjson.aspx?query={query}',
     category: '通用搜索', enabled: true, isDefault: false,
     showInQuickSwitch: true, sortOrder: 1,
   },
   {
     id: 'yandex', name: 'Yandex', icon: 'Y',
     templateUrl: 'https://yandex.com/search/?text={query}',
-    suggestUrl: 'https://suggest.yandex.com/suggest-ff.cgi?part={query}&callback={callback}',
+    suggestUrl: 'https://suggest.yandex.com/suggest-ff.cgi?part={query}',
     category: '通用搜索', enabled: true, isDefault: false,
     showInQuickSwitch: true, sortOrder: 2,
   },

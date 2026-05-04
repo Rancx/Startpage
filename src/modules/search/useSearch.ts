@@ -18,6 +18,47 @@ function extractSuggestions(data: unknown): string[] {
   return [];
 }
 
+function fetchJSONP(url: string, callbackParam: string, callbackName: string): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    const cleanup = () => {
+      delete (window as unknown as Record<string, unknown>)[callbackName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    };
+
+    (window as unknown as Record<string, unknown>)[callbackName] = (data: unknown) => {
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      cleanup();
+      reject(new Error('JSONP failed'));
+    };
+
+    script.src = `${url}&${callbackParam}=${callbackName}`;
+    document.head.appendChild(script);
+  });
+}
+
+async function fetchSuggestions(url: string): Promise<string[]> {
+  // If URL contains {callback}, use JSONP (Google, Yahoo, Baidu)
+  const cbMatch = /\{callback\}=?/.exec(url);
+  if (cbMatch) {
+    const callbackName = `_suggest_${Date.now()}`;
+    // Remove {callback} placeholder from URL for JSONP mode
+    const cleanUrl = url.replace(/\{callback\}=?/, '');
+    const data = await fetchJSONP(cleanUrl, cbMatch[0].replace(/[{}]/g, '').replace('=', ''), callbackName);
+    return extractSuggestions(data);
+  }
+
+  // No {callback} — use fetch (Bing, DuckDuckGo, Yandex)
+  const resp = await fetch(url);
+  if (!resp.ok) return [];
+  const data = await resp.json();
+  return extractSuggestions(data);
+}
+
 export function useSearch() {
   const engines = useConfigStore((s) => s.config.searchEngines);
   const activeId = useConfigStore((s) => s.config.activeEngineId);
@@ -28,6 +69,7 @@ export function useSearch() {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const abortRef = useRef<AbortController>();
 
   const activeEngine = engines.find((e) => e.id === activeId) || engines[0];
 
@@ -41,30 +83,23 @@ export function useSearch() {
 
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
-    debounceRef.current = setTimeout(() => {
-      const callbackName = `_suggest_${Date.now()}`;
-      const script = document.createElement('script');
+    debounceRef.current = setTimeout(async () => {
+      // Cancel previous in-flight request
+      if (abortRef.current) abortRef.current.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
 
-      const cleanup = () => {
-        delete (window as unknown as Record<string, unknown>)[callbackName];
-        if (script.parentNode) script.parentNode.removeChild(script);
-      };
-
-      (window as unknown as Record<string, unknown>)[callbackName] = (data: unknown) => {
-        cleanup();
-        const result = extractSuggestions(data);
-        setSuggestions(result);
-      };
-
-      script.src = suggestUrl
-        .replace('{query}', encodeURIComponent(query.trim()))
-        .replace('{callback}', callbackName);
-      script.onerror = () => {
-        cleanup();
-        setSuggestions([]);
-      };
-
-      document.head.appendChild(script);
+      try {
+        const url = suggestUrl.replace('{query}', encodeURIComponent(query.trim()));
+        const result = await fetchSuggestions(url);
+        if (!controller.signal.aborted) {
+          setSuggestions(result);
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setSuggestions([]);
+        }
+      }
     }, SUGGEST_DEBOUNCE);
 
     return () => {
