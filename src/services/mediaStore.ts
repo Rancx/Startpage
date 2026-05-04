@@ -80,8 +80,21 @@ export const mediaStore = {
     return currentImageBlobUrl;
   },
 
-  // Recover blob URLs from IndexedDB on page load
+  // Recover blob URLs from IndexedDB on page load.
+  // Uses pre-loaded result from <script> in HTML if available (frame-0 video).
   async restore(): Promise<{ videoUrl: string | null; imageUrl: string | null }> {
+    // Check for pre-boot result (set by inline script in HTML before React mounts)
+    const win = window as unknown as { __mediaPromise?: Promise<{ videoUrl: string | null; imageUrl: string | null }> };
+    const preloaded = win.__mediaPromise ? await win.__mediaPromise : null;
+    delete win.__mediaPromise;
+
+    if (preloaded) {
+      currentVideoBlobUrl = preloaded.videoUrl;
+      currentImageBlobUrl = preloaded.imageUrl;
+      return preloaded;
+    }
+
+    // Fallback: read IndexedDB directly
     const [videoBlob, imageBlob] = await Promise.all([loadBlob('video'), loadBlob('image')]);
     if (videoBlob) {
       if (currentVideoBlobUrl) URL.revokeObjectURL(currentVideoBlobUrl);

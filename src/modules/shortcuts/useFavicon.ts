@@ -17,81 +17,33 @@ function readCache(hostname: string): string | null {
 
 function writeCache(hostname: string, value: string) {
   MEMO[hostname] = value;
-  try { localStorage.setItem(STORAGE_KEY_PREFIX + hostname, value); } catch { /* quota exceeded */ }
+  try { localStorage.setItem(STORAGE_KEY_PREFIX + hostname, value); } catch { /* quota */ }
 }
 
-function tryLoadImage(src: string, crossOrigin?: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
+// Try loading favicon — no crossOrigin to avoid CORS console spam.
+// We don't need canvas access; we just need to display the image.
+function tryLoadImage(src: string): Promise<string> {
+  return new Promise((resolve) => {
     const img = new Image();
-    if (crossOrigin) img.crossOrigin = crossOrigin;
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('load failed'));
+    img.onload = () => resolve(src);
+    img.onerror = () => resolve('');
+    // No crossOrigin — load as-is, no CORS check needed for display
     img.src = src;
   });
-}
-
-async function imageToBase64(img: HTMLImageElement): Promise<string | null> {
-  try {
-    const canvas = document.createElement('canvas');
-    canvas.width = img.naturalWidth || 32;
-    canvas.height = img.naturalHeight || 32;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    ctx.drawImage(img, 0, 0);
-    return canvas.toDataURL('image/png');
-  } catch {
-    return null;
-  }
 }
 
 function buildSources(hostname: string): string[] {
   return [
     `https://icons.duckduckgo.com/ip3/${hostname}.ico`,
-    `https://www.google.com/s2/favicons?domain=${hostname}&sz=64`,
     `https://favicon.edge.microsoft.com/favicon?domain=${hostname}&sz=64`,
     `https://${hostname}/favicon.ico`,
   ];
-}
-
-async function fetchFromSources(hostname: string): Promise<string> {
-  const sources = buildSources(hostname);
-
-  // Phase 1: try all sources with crossOrigin for base64 persistence
-  const corsResults = await Promise.allSettled(
-    sources.map((src) => tryLoadImage(src, 'anonymous'))
-  );
-
-  for (const result of corsResults) {
-    if (result.status === 'fulfilled') {
-      const base64 = await imageToBase64(result.value);
-      if (base64) {
-        writeCache(hostname, base64);
-        return base64;
-      }
-    }
-  }
-
-  // Phase 2: crossOrigin failed or canvas was tainted — try without, cache URL
-  const results = await Promise.allSettled(
-    sources.map((src) => tryLoadImage(src))
-  );
-
-  for (const result of results) {
-    if (result.status === 'fulfilled') {
-      const src = (result.value as HTMLImageElement).src;
-      writeCache(hostname, src);
-      return src;
-    }
-  }
-
-  return '';
 }
 
 export function useFavicon(url: string, customIcon?: string) {
   const [icon, setIcon] = useState(customIcon || '');
 
   useEffect(() => {
-    // 1. Config already has a base64 or custom icon — use directly, zero network
     if (customIcon) {
       setIcon(customIcon);
       return;
@@ -104,23 +56,30 @@ export function useFavicon(url: string, customIcon?: string) {
         const u = new URL(url);
         const hostname = u.hostname;
 
-        // 2. localStorage cache hit — zero network
+        // localStorage cache hit — zero network
         const cached = readCache(hostname);
         if (cached) {
           if (!cancelled) setIcon(cached);
           return;
         }
 
-        // 3. Multi-source race + cache for offline persistence
-        const result = await fetchFromSources(hostname);
-        if (!cancelled) setIcon(result);
+        // Try all sources sequentially — first success wins
+        for (const src of buildSources(hostname)) {
+          const result = await tryLoadImage(src);
+          if (result && !cancelled) {
+            writeCache(hostname, result);
+            setIcon(result);
+            return;
+          }
+        }
+
+        if (!cancelled) setIcon('');
       } catch {
         if (!cancelled) setIcon('');
       }
     };
 
     load();
-
     return () => { cancelled = true; };
   }, [url, customIcon]);
 

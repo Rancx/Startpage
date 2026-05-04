@@ -18,41 +18,35 @@ function extractSuggestions(data: unknown): string[] {
   return [];
 }
 
-function fetchJSONP(url: string, callbackParam: string, callbackName: string): Promise<unknown> {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    const cleanup = () => {
-      delete (window as unknown as Record<string, unknown>)[callbackName];
-      if (script.parentNode) script.parentNode.removeChild(script);
-    };
-
-    (window as unknown as Record<string, unknown>)[callbackName] = (data: unknown) => {
-      cleanup();
-      resolve(data);
-    };
-
-    script.onerror = () => {
-      cleanup();
-      reject(new Error('JSONP failed'));
-    };
-
-    script.src = `${url}&${callbackParam}=${callbackName}`;
-    document.head.appendChild(script);
-  });
-}
-
-async function fetchSuggestions(url: string): Promise<string[]> {
-  // If URL contains {callback}, use JSONP (Google, Yahoo, Baidu)
-  const cbMatch = /\{callback\}=?/.exec(url);
-  if (cbMatch) {
-    const callbackName = `_suggest_${Date.now()}`;
-    // Remove {callback} placeholder from URL for JSONP mode
+async function fetchSuggestions(url: string, isExtension: boolean): Promise<string[]> {
+  // Extension: always use fetch (host_permissions bypass CORS, CSP blocks JSONP)
+  // Web: use JSONP for {callback} URLs (Google/Baidu/Yahoo), fetch for others
+  if (isExtension) {
     const cleanUrl = url.replace(/\{callback\}=?/, '');
-    const data = await fetchJSONP(cleanUrl, cbMatch[0].replace(/[{}]/g, '').replace('=', ''), callbackName);
+    const resp = await fetch(cleanUrl);
+    if (!resp.ok) return [];
+    const data = await resp.json();
     return extractSuggestions(data);
   }
 
-  // No {callback} — use fetch (Bing, DuckDuckGo, Yandex)
+  const cbMatch = /\{callback\}=?/.exec(url);
+  if (cbMatch) {
+    const callbackName = `_suggest_${Date.now()}`;
+    const cleanUrl = url.replace(/\{callback\}=?/, '');
+    const data = await new Promise<unknown>((resolve, reject) => {
+      const script = document.createElement('script');
+      const cleanup = () => {
+        delete (window as unknown as Record<string, unknown>)[callbackName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
+      (window as unknown as Record<string, unknown>)[callbackName] = (d: unknown) => { cleanup(); resolve(d); };
+      script.onerror = () => { cleanup(); reject(new Error('JSONP failed')); };
+      script.src = `${cleanUrl}&${cbMatch[0].replace(/[{}]/g, '').replace('=', '')}=${callbackName}`;
+      document.head.appendChild(script);
+    });
+    return extractSuggestions(data);
+  }
+
   const resp = await fetch(url);
   if (!resp.ok) return [];
   const data = await resp.json();
@@ -91,7 +85,7 @@ export function useSearch() {
 
       try {
         const url = suggestUrl.replace('{query}', encodeURIComponent(query.trim()));
-        const result = await fetchSuggestions(url);
+        const result = await fetchSuggestions(url, getRuntime() === 'extension');
         if (!controller.signal.aborted) {
           setSuggestions(result);
         }

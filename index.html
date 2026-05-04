@@ -7,6 +7,28 @@
   </head>
   <body class="m-0 p-0 overflow-hidden" style="background:#1a1a2e">
     <div id="root"></div>
+    <script>
+      window.__mediaPromise = (async () => {
+        try {
+          const req = indexedDB.open('startpage-media', 1);
+          return new Promise((resolve) => {
+            req.onsuccess = () => {
+              try {
+                const tx = req.result.transaction('media', 'readonly');
+                const vReq = tx.objectStore('media').get('video');
+                const iReq = tx.objectStore('media').get('image');
+                tx.oncomplete = () => {
+                  const videoUrl = vReq.result instanceof Blob ? URL.createObjectURL(vReq.result) : null;
+                  const imageUrl = iReq.result instanceof Blob ? URL.createObjectURL(iReq.result) : null;
+                  resolve({ videoUrl, imageUrl });
+                };
+              } catch { resolve({ videoUrl: null, imageUrl: null }); }
+            };
+            req.onerror = () => resolve({ videoUrl: null, imageUrl: null });
+          });
+        } catch { return { videoUrl: null, imageUrl: null }; }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
