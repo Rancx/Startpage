@@ -3,6 +3,7 @@ import { Download, Plus, Trash2, Upload, X } from 'lucide-react';
 import { SettingsNav } from './SettingsNav';
 import { useConfigStore } from '../../stores/configStore';
 import { getDefaultFreeItems, mergeFreeItems } from '../layout/freeLayout';
+import { mediaStore } from '../../services/mediaStore';
 import type {
   BackgroundConfig,
   FontOption,
@@ -1074,6 +1075,13 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                           onChange={(e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
+                            // Revoke old blob URL to free memory
+                            const oldUrl = config.background.imageUrl;
+                            if (oldUrl.startsWith('blob:')) URL.revokeObjectURL(oldUrl);
+                            // Use blob URL in config (lightweight, fast)
+                            const blobUrl = URL.createObjectURL(file);
+                            updateConfig({ background: { ...config.background, imageUrl: blobUrl } });
+                            // Compress and store base64 separately for persistence
                             const img = new Image();
                             img.onload = () => {
                               const MAX = 1920;
@@ -1088,9 +1096,9 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                               canvas.height = height;
                               const ctx = canvas.getContext('2d');
                               if (ctx) ctx.drawImage(img, 0, 0, width, height);
-                              updateConfig({ background: { ...config.background, imageUrl: canvas.toDataURL('image/jpeg', 0.85) } });
+                              mediaStore.setImage(canvas.toDataURL('image/jpeg', 0.85));
                             };
-                            img.src = URL.createObjectURL(file);
+                            img.src = blobUrl;
                             e.target.value = '';
                           }}
                           className="text-sm text-white/[0.45] file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-1 file:text-xs file:text-white/[0.65] hover:file:bg-white/20"
@@ -1148,9 +1156,16 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                           onChange={(e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
+                            // Revoke old blob URL to free memory
+                            const oldUrl = config.background.videoUrl;
+                            if (oldUrl.startsWith('blob:')) URL.revokeObjectURL(oldUrl);
+                            // Use blob URL in config (lightweight, fast)
+                            const blobUrl = URL.createObjectURL(file);
+                            updateConfig({ background: { ...config.background, videoUrl: blobUrl } });
+                            // Store base64 separately for persistence
                             const reader = new FileReader();
                             reader.onloadend = () => {
-                              updateConfig({ background: { ...config.background, videoUrl: reader.result as string } });
+                              mediaStore.setVideo(reader.result as string);
                             };
                             reader.readAsDataURL(file);
                             e.target.value = '';

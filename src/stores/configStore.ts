@@ -5,6 +5,7 @@ import { KNOWN_SUGGEST_URLS } from '../types/search';
 import type { Shortcut, ShortcutCategory } from '../types/shortcut';
 import { mergeFreeItems } from '../modules/layout/freeLayout';
 import { getStorage } from '../services/storage';
+import { blobUrlFromStore, mediaStore, persistMediaToStorage, restoreMediaFromStore } from '../services/mediaStore';
 
 const STORAGE_KEY = 'app-config';
 const MIN_FOLDER_PREVIEW_SIZE = 144;
@@ -122,15 +123,41 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
   load: async () => {
     const storage = getStorage();
     const saved = await storage.get<FullConfig>(STORAGE_KEY);
+    restoreMediaFromStore();
+
     if (saved) {
-      set({ config: mergeConfig(saved), loaded: true });
+      const merged = mergeConfig(saved);
+
+      // Restore blob URLs from persisted base64 media
+      const bg = merged.background;
+      if (bg.type === 'image' && bg.imageUrl.startsWith('blob:')) {
+        const blobUrl = blobUrlFromStore('image');
+        if (blobUrl) merged.background = { ...bg, imageUrl: blobUrl };
+      }
+      if (bg.type === 'video' && bg.videoUrl.startsWith('blob:')) {
+        const blobUrl = blobUrlFromStore('video');
+        if (blobUrl) merged.background = { ...bg, videoUrl: blobUrl };
+      }
+
+      set({ config: merged, loaded: true });
     } else {
       set({ loaded: true });
     }
   },
 
   save: async () => {
-    await getStorage().set(STORAGE_KEY, get().config);
+    const config = get().config;
+    // Strip blob URLs before persisting — base64 lives in mediaStore
+    const toSave = { ...config };
+    const bg = toSave.background;
+    if (bg.imageUrl.startsWith('blob:')) {
+      toSave.background = { ...bg, imageUrl: '' };
+    }
+    if (bg.videoUrl.startsWith('blob:')) {
+      toSave.background = { ...(toSave.background), videoUrl: '' };
+    }
+    await getStorage().set(STORAGE_KEY, toSave);
+    persistMediaToStorage();
   },
 
   updateConfig: (patch) => {
@@ -145,6 +172,10 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
     try {
       const data = JSON.parse(json);
       if (!data.version) return false;
+      if (data._media) {
+        mediaStore.importMedia(data._media);
+        delete data._media;
+      }
       set({ config: mergeConfig(data) });
       await get().save();
       return true;
@@ -152,10 +183,20 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
   },
 
   exportConfig: async () => {
-    return JSON.stringify(
-      { ...get().config, exportedAt: new Date().toISOString() },
-      null, 2
-    );
+    const config = get().config;
+    const media = mediaStore.exportMedia();
+    const exportData: Record<string, unknown> = { ...config, exportedAt: new Date().toISOString() };
+    const bg = exportData.background as Record<string, unknown>;
+    if (bg.imageUrl && String(bg.imageUrl).startsWith('blob:')) {
+      bg.imageUrl = media.image || '';
+    }
+    if (bg.videoUrl && String(bg.videoUrl).startsWith('blob:')) {
+      bg.videoUrl = media.video || '';
+    }
+    if (media.image || media.video) {
+      exportData._media = media;
+    }
+    return JSON.stringify(exportData, null, 2);
   },
 
   addSearchHistory: (query: string) => {
