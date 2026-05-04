@@ -492,7 +492,6 @@ function FreeBlock({ id, item, editMode, containerRef, onMoveEnd, children }: Fr
 }
 
 export default function App() {
-  const load = useConfigStore((s) => s.load);
   const save = useConfigStore((s) => s.save);
   const updateConfig = useConfigStore((s) => s.updateConfig);
   const layout = useConfigStore((s) => s.config.layout);
@@ -516,10 +515,6 @@ export default function App() {
     cancel: (event: PointerEvent) => void;
   } | null>(null);
   const suppressShortcutClickRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   useEffect(() => {
     document.title = pageTitle || 'StartPage';
