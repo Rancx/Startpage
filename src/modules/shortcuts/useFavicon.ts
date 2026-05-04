@@ -20,10 +20,9 @@ function writeCache(hostname: string, value: string) {
   try { localStorage.setItem(STORAGE_KEY_PREFIX + hostname, value); } catch { /* quota exceeded */ }
 }
 
-function tryLoadImage(src: string, crossOrigin?: string): Promise<HTMLImageElement> {
+function tryLoadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    if (crossOrigin) img.crossOrigin = crossOrigin;
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error('load failed'));
     img.src = src;
@@ -44,41 +43,35 @@ async function imageToBase64(img: HTMLImageElement): Promise<string | null> {
   }
 }
 
-async function fetchAndCache(hostname: string): Promise<string> {
-  // Strategy: try loading favicon.ico directly from the website.
-  // First without crossOrigin (max compatibility), then with crossOrigin
-  // to attempt canvas-based base64 conversion for offline persistence.
+function buildSources(hostname: string): string[] {
+  return [
+    `https://icons.duckduckgo.com/ip3/${hostname}.ico`,
+    `https://www.google.com/s2/favicons?domain=${hostname}&sz=64`,
+    `https://favicon.edge.microsoft.com/favicon?domain=${hostname}&sz=64`,
+    `https://${hostname}/favicon.ico`,
+  ];
+}
 
-  // 1. Direct favicon.ico — no CORS required for <img> display
-  const faviconUrl = `https://${hostname}/favicon.ico`;
+async function fetchFromSources(hostname: string): Promise<string> {
+  const sources = buildSources(hostname);
 
-  try {
-    const img = await tryLoadImage(faviconUrl);
-    // Try canvas conversion — will be tainted if server lacks CORS headers
-    const base64 = await imageToBase64(img);
-    if (base64) {
-      writeCache(hostname, base64);
-      return base64;
-    }
-    // Canvas tainted — store URL, browser HTTP cache handles subsequent loads
-    writeCache(hostname, faviconUrl);
-    return faviconUrl;
-  } catch {
-    // 2. Retry with crossOrigin to attempt base64 capture
-    try {
-      const img = await tryLoadImage(faviconUrl, 'anonymous');
-      const base64 = await imageToBase64(img);
+  // Race all sources — first success wins
+  const results = await Promise.allSettled(
+    sources.map((src) => tryLoadImage(src))
+  );
+
+  // Pick the first successful load
+  for (const result of results) {
+    if (result.status === 'fulfilled') {
+      const base64 = await imageToBase64(result.value);
       if (base64) {
         writeCache(hostname, base64);
         return base64;
       }
-      writeCache(hostname, faviconUrl);
-      return faviconUrl;
-    } catch {
-      // All attempts failed
-      return '';
     }
   }
+
+  return '';
 }
 
 export function useFavicon(url: string, customIcon?: string) {
@@ -105,8 +98,8 @@ export function useFavicon(url: string, customIcon?: string) {
           return;
         }
 
-        // 3. Fetch + cache to localStorage for offline persistence
-        const result = await fetchAndCache(hostname);
+        // 3. Multi-source race + cache for offline persistence
+        const result = await fetchFromSources(hostname);
         if (!cancelled) setIcon(result);
       } catch {
         if (!cancelled) setIcon('');
