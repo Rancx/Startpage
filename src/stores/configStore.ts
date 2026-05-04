@@ -9,7 +9,7 @@ import { blobUrlFromStore, mediaStore, persistMediaToStorage, restoreMediaFromSt
 
 const STORAGE_KEY = 'app-config';
 const MIN_FOLDER_PREVIEW_SIZE = 144;
-const FALLBACK_CATEGORY_COLORS = ['#4f46e5', '#db2777', '#dc2626', '#16a34a', '#0891b2', '#475569', '#7c3aed', '#ea580c'];
+const FALLBACK_CATEGORY_COLORS = ['#64748b', '#b45389', '#b45353', '#538b65', '#53808b', '#475569', '#7c6bb5', '#b58b53'];
 
 function matchSuggestUrl(templateUrl: string): string | undefined {
   try {

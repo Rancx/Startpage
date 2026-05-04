@@ -28,14 +28,14 @@ export interface ShortcutCategory {
 }
 
 export const DEFAULT_SHORTCUT_CATEGORIES: ShortcutCategory[] = [
-  { id: 'web', name: '网页', icon: '🌐', backgroundColor: '#4f46e5', sortOrder: 0 },
-  { id: 'music', name: '音乐', icon: '🎵', backgroundColor: '#db2777', sortOrder: 1 },
-  { id: 'video', name: '视频', icon: '🎬', backgroundColor: '#dc2626', sortOrder: 2 },
-  { id: 'game', name: '游戏', icon: '🎮', backgroundColor: '#16a34a', sortOrder: 3 },
-  { id: 'map', name: '地图', icon: '🗺️', backgroundColor: '#0891b2', sortOrder: 4 },
+  { id: 'web', name: '网页', icon: '🌐', backgroundColor: '#64748b', sortOrder: 0 },
+  { id: 'music', name: '音乐', icon: '🎵', backgroundColor: '#b45389', sortOrder: 1 },
+  { id: 'video', name: '视频', icon: '🎬', backgroundColor: '#b45353', sortOrder: 2 },
+  { id: 'game', name: '游戏', icon: '🎮', backgroundColor: '#538b65', sortOrder: 3 },
+  { id: 'map', name: '地图', icon: '🗺️', backgroundColor: '#53808b', sortOrder: 4 },
   { id: 'dev', name: '开发', icon: '💻', backgroundColor: '#475569', sortOrder: 5 },
-  { id: 'social', name: '社交', icon: '💬', backgroundColor: '#7c3aed', sortOrder: 6 },
-  { id: 'shop', name: '购物', icon: '🛒', backgroundColor: '#ea580c', sortOrder: 7 },
+  { id: 'social', name: '社交', icon: '💬', backgroundColor: '#7c6bb5', sortOrder: 6 },
+  { id: 'shop', name: '购物', icon: '🛒', backgroundColor: '#b58b53', sortOrder: 7 },
 ];
 
 export const DEFAULT_SHORTCUTS: Shortcut[] = [
