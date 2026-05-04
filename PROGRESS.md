@@ -61,6 +61,11 @@
 - [x] 搜索历史：自动保存搜索词到 `config.app.searchHistory`，去重最多 20 条，下拉显示最近 8 条，支持清空。
 - [x] 搜索键盘导航：↑↓ 快速选中联想/历史项（循环），Enter 执行选中项搜索，自动默认选中第一项。
 - [x] 下拉菜单位置修复：联想/历史下拉紧贴输入框，不因容器布局偏移。
+- [x] 多引擎搜索联想：内置已知 suggest URL 映射表（Google/Bing/DuckDuckGo/Yahoo/Baidu/Yandex），自定义引擎自动匹配域名，未匹配回退 Google。
+- [x] JSONP 回调参数适配：各引擎使用正确的 callback 参数名（Bing=JsonCallback，百度=cb 等），通过 `{callback}` 模板占位。
+- [x] 本地 favicon 缓存：多源竞速（DuckDuckGo/Google/Edge/直连），首次成功转 base64 存 localStorage，后续零网络加载。
+- [x] 搜索按钮可配置：`showSearchButton` 默认隐藏，设置中可开启。
+- [x] 搜索框统一色彩：`searchColor` 字段控制搜索框和下拉的毛玻璃色调 + 文字色，支持颜色选择器。
 
 ## 最近关键实现
 
@@ -89,6 +94,8 @@
 
 - `src/modules/search/useSearch.ts`
   - 搜索核心逻辑 hook：查询、联想建议、搜索历史读写、搜索引擎切换。
+  - 动态 suggest URL 获取（activeEngine.suggestUrl → Google fallback）。
+  - `extractSuggestions` 通用响应解析，兼容 `string[]` 和 `[string][]` 格式。
   - `addSearchHistory` / `clearSearchHistory` 持久化到 configStore。
 
 - `src/modules/settings/SettingsPanel.tsx`
@@ -132,7 +139,7 @@ npm run build:web
 npm run build:ext
 ```
 
-Web 构建输出到 `dist/`，扩展构建输出到 `dist-extension/`。
+V1 核心功能 + 本次增强（多引擎联想、本地 favicon、搜索色彩/按钮配置）全部通过。
 
 ## 开发服务器
 
@@ -164,13 +171,11 @@ npm run dev
 
 ## 后续优先级
 
-1. 搜索框样式细化（聚焦态动效、毛玻璃质感、响应式宽度等）。
-2. 文件夹拖拽排序继续实际手测和打磨，尤其是触控板、触屏、不同浏览器里的手感。
-3. 链接和文件夹交互细节继续优化，例如拖动占位、排序动画、长按触发阈值。
-4. 链接 favicon 缓存或 fallback 策略优化。
-5. 配置版本迁移机制，避免未来字段继续增加后旧配置行为不稳定。
-6. 扩展版打包脚本和安装说明再核对一遍。
-7. 搜索联想支持当前搜索引擎的 suggest API（目前固定 Google Suggest）。
+1. 文件夹拖拽排序继续实际手测和打磨，尤其是触控板、触屏、不同浏览器里的手感。
+2. 链接和文件夹交互细节继续优化，例如拖动占位、排序动画、长按触发阈值。
+3. 配置版本迁移机制，避免未来字段继续增加后旧配置行为不稳定。
+4. 扩展版打包脚本和安装说明再核对一遍。
+5. 背景支持 Wallpaper Engine 壁纸格式。
 
 ## 接手注意事项
 
