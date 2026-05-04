@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Download, Plus, Trash2, Upload, X } from 'lucide-react';
 import { SettingsNav } from './SettingsNav';
 import { useConfigStore } from '../../stores/configStore';
@@ -118,6 +118,23 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
   const save = useConfigStore((s) => s.save);
   const exportConfig = useConfigStore((s) => s.exportConfig);
   const importConfig = useConfigStore((s) => s.importConfig);
+
+  // Debounced update for continuous inputs (sliders, color picker)
+  const bgDebounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const updateBgDebounced = useCallback(
+    (patch: Partial<BackgroundConfig>) => {
+      if (bgDebounceRef.current) clearTimeout(bgDebounceRef.current);
+      bgDebounceRef.current = setTimeout(() => {
+        updateConfig({ background: { ...config.background, ...patch } });
+      }, 60);
+    },
+    [config.background, updateConfig]
+  );
+
+  // Cleanup debounce on unmount — flush pending update
+  React.useEffect(() => () => {
+    if (bgDebounceRef.current) clearTimeout(bgDebounceRef.current);
+  }, []);
 
   const sortedEngines = useMemo(
     () => [...config.searchEngines].sort((a, b) => a.sortOrder - b.sortOrder),
@@ -1023,7 +1040,7 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                         <input
                           type="color"
                           value={config.background.color}
-                          onChange={(e) => updateConfig({ background: { ...config.background, color: e.target.value } })}
+                          onChange={(e) => updateBgDebounced({ color: e.target.value })}
                           className="h-10 w-12 rounded-lg border border-white/10 bg-transparent"
                         />
                         <input
@@ -1057,11 +1074,23 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                           onChange={(e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
-                            const reader = new FileReader();
-                            reader.onloadend = () => {
-                              updateConfig({ background: { ...config.background, imageUrl: reader.result as string } });
+                            const img = new Image();
+                            img.onload = () => {
+                              const MAX = 1920;
+                              let { width, height } = img;
+                              if (width > MAX || height > MAX) {
+                                const ratio = Math.min(MAX / width, MAX / height);
+                                width = Math.round(width * ratio);
+                                height = Math.round(height * ratio);
+                              }
+                              const canvas = document.createElement('canvas');
+                              canvas.width = width;
+                              canvas.height = height;
+                              const ctx = canvas.getContext('2d');
+                              if (ctx) ctx.drawImage(img, 0, 0, width, height);
+                              updateConfig({ background: { ...config.background, imageUrl: canvas.toDataURL('image/jpeg', 0.85) } });
                             };
-                            reader.readAsDataURL(file);
+                            img.src = URL.createObjectURL(file);
                             e.target.value = '';
                           }}
                           className="text-sm text-white/[0.45] file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-1 file:text-xs file:text-white/[0.65] hover:file:bg-white/20"
@@ -1180,8 +1209,8 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                       min={0.3}
                       max={1}
                       step={0.05}
-                      value={config.background.brightness}
-                      onChange={(e) => updateConfig({ background: { ...config.background, brightness: Number(e.target.value) } })}
+                      defaultValue={config.background.brightness}
+                      onChange={(e) => updateBgDebounced({ brightness: Number(e.target.value) })}
                       className="w-full accent-white"
                     />
                   </label>
@@ -1192,8 +1221,8 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                       min={0}
                       max={20}
                       step={1}
-                      value={config.background.blur}
-                      onChange={(e) => updateConfig({ background: { ...config.background, blur: Number(e.target.value) } })}
+                      defaultValue={config.background.blur}
+                      onChange={(e) => updateBgDebounced({ blur: Number(e.target.value) })}
                       className="w-full accent-white"
                     />
                   </label>
@@ -1204,8 +1233,8 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                       min={0}
                       max={0.8}
                       step={0.05}
-                      value={config.background.maskOpacity}
-                      onChange={(e) => updateConfig({ background: { ...config.background, maskOpacity: Number(e.target.value) } })}
+                      defaultValue={config.background.maskOpacity}
+                      onChange={(e) => updateBgDebounced({ maskOpacity: Number(e.target.value) })}
                       className="w-full accent-white"
                     />
                   </label>
