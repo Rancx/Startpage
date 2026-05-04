@@ -2,9 +2,9 @@
   "manifest_version": 3,
   "name": "StartPage",
   "version": "1.0.0",
-  "description": "Customizable browser start page with widgets, shortcuts, and search",
+  "description": "极简浏览器起始页——时间、搜索、链接文件夹、自由布局",
   "chrome_url_overrides": {
-    "newtab": "newtab.html"
+    "newtab": "src/entries/newtab.html"
   },
   "permissions": ["storage"],
   "icons": {

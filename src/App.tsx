@@ -526,6 +526,12 @@ export default function App() {
     document.title = pageTitle || 'StartPage';
   }, [pageTitle]);
 
+  useEffect(() => {
+    const onUnload = () => { void save(); };
+    window.addEventListener('beforeunload', onUnload);
+    return () => window.removeEventListener('beforeunload', onUnload);
+  }, [save]);
+
   const visibleLinks = useMemo(
     () => sortShortcuts(shortcuts.filter((shortcut) => shortcut.visible !== false)),
     [shortcuts]

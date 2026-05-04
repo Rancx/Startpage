@@ -121,6 +121,8 @@ interface ConfigState {
   clearSearchHistory: () => void;
 }
 
+let autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
+
 export const useConfigStore = create<ConfigState>((set, get) => ({
   config: createDefaultConfig(),
   loaded: false,
@@ -134,12 +136,13 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
       const merged = mergeConfig(saved);
 
       // Restore blob URLs from persisted base64 media
+      // (save() strips blob: URLs, so we check for empty string here)
       const bg = merged.background;
-      if (bg.type === 'image' && bg.imageUrl.startsWith('blob:')) {
+      if (bg.type === 'image' && !bg.imageUrl) {
         const blobUrl = blobUrlFromStore('image');
         if (blobUrl) merged.background = { ...bg, imageUrl: blobUrl };
       }
-      if (bg.type === 'video' && bg.videoUrl.startsWith('blob:')) {
+      if (bg.type === 'video' && !bg.videoUrl) {
         const blobUrl = blobUrlFromStore('video');
         if (blobUrl) merged.background = { ...bg, videoUrl: blobUrl };
       }
@@ -167,6 +170,9 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
 
   updateConfig: (patch) => {
     set((state) => ({ config: { ...state.config, ...patch } }));
+    // Auto-save debounced — ensures config persists across tabs/restarts
+    if (autoSaveTimer) clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => { void get().save(); }, 500);
   },
 
   resetToDefault: () => {
