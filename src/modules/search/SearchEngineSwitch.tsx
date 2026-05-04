@@ -14,6 +14,7 @@ export const SearchEngineSwitch: React.FC<Props> = ({ engines, activeId, onSelec
     <div className="flex gap-1 justify-center mt-2 flex-wrap">
       {filtered.map((engine) => (
         <button
+          type="button"
           key={engine.id}
           onClick={() => onSelect(engine.id)}
           className={`px-2 py-1 text-xs rounded-full transition-all ${

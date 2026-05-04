@@ -1,254 +1,194 @@
-# StartPage V1 — 开发进度文档
+# StartPage — 开发进度与接手说明
 
-> 生成时间：2026-05-03  
-> 用途：在新对话中快速恢复项目上下文，直接继续开发
+> 更新时间：2026-05-04  
+> 当前方向：极简浏览器起始页 / 新标签页，不再走复杂组件面板路线。  
+> 目标形态：Chrome/Edge 扩展版 + 独立 Web 版，共用同一套 React 代码。
 
----
+## 当前产品范围
 
-## 项目概述
+- 时间 / 日期 / 星期 / 农历日期
+- 搜索框
+- 搜索引擎管理
+- 常用链接
+- 手机桌面式链接文件夹
+- 自由拖动布局，不使用网格吸附
+- 背景基础设置
+- JSON 配置导入 / 导出
 
-开发一个可高度自定义的**浏览器起始页 / 新标签页系统**。
+明确不再保留：日历、天气、倒计时、粒子效果、widget 编排面板、旧网格吸附布局。
 
-- 视觉：全屏深色背景 + 半透明毛玻璃卡片 + 桌面式布局
-- 交互：自由拖拽 + 网格吸附 + 编辑/使用双模式
-- 数据：全本地存储，JSON 配置导入导出
-- 双形态：Chrome/Edge 扩展版 + 独立网页版（共用同一套代码）
+## 当前界面状态
 
-## 技术栈
+首页现在只展示核心内容：
 
-| 项 | 选型 |
-|---|---|
-| 框架 | React 18 + TypeScript 5 |
-| 构建 | Vite 5（双目标：web + extension） |
-| 状态管理 | Zustand |
-| 样式 | Tailwind CSS 3 |
-| 图标 | Lucide React |
-| 天气 API | Open-Meteo（免费，无需 Key） |
-| 存储 | localStorage（web）/ chrome.storage.local（扩展） |
+- 时间日期区域：显示时间、日期、星期、农历日期。农历不带“农历”前缀，格式示例为 `三月十八`。
+- 搜索框：支持当前默认搜索引擎搜索，并保留搜索引擎快速切换。
+- 链接文件夹：分类以类似手机桌面大文件夹的形式显示，内部直接预览链接图标。
+- 未分类链接：仍作为独立链接块显示，可自由拖动。
+- 设置按钮：右下角打开设置面板。
 
----
+## 已完成功能
 
-## 当前文件结构
+- [x] 首页重构为极简布局：时间、搜索框、链接文件夹。
+- [x] 移除首页日历、天气、倒计时、粒子和 widget 编排展示。
+- [x] 设置面板收缩为：时间、搜索引擎、链接、布局、背景、数据。
+- [x] 搜索引擎管理 UI：新增、编辑、删除、启用、快速切换、设为默认。
+- [x] 链接管理 UI：新增、编辑、删除、显示/隐藏、选择打开方式。
+- [x] 时间、搜索框、文件夹和未分类链接支持自由拖动，不做网格吸附。
+- [x] 自由布局使用百分比坐标保存，拖动后立即持久化。
+- [x] 时间日期支持字号、日期字号、字体、字重和颜色配置。
+- [x] 时间日期支持自定义字体选项。
+- [x] 日期行支持显示农历日期，格式为 `三月十八`。
+- [x] 日期行支持单独开关：公历日期、星期、农历日期。
+- [x] 每一个未分类链接都作为独立元素渲染和拖动，不再集中在一个链接区域中。
+- [x] 单个链接支持 `仅图标` 和 `卡片` 两种显示格式。
+- [x] 链接分类支持新增、编辑、删除，并可分配到每个链接。
+- [x] 每个链接文件夹支持自定义背景底色。
+- [x] 文件夹名称支持全局显示/隐藏开关，默认隐藏。
+- [x] 链接尺寸改为全局统一：图标模式、卡片模式、文件夹都有统一尺寸。
+- [x] 图标按框体自适应放大，避免图标过小。
+- [x] 分类在首页显示为手机桌面式大文件夹，内部 3x3 预览链接图标。
+- [x] 文件夹内预览图标可直接打开链接。
+- [x] 文件夹图标数量超过预览格时，以 `+N` 入口展开完整列表。
+- [x] 链接图标支持拖动到其他文件夹中快速调整分类。
+- [x] 文件夹内图标支持拖动排序。
+- [x] 展开的文件夹列表里也支持拖动排序和跨文件夹分类。
+- [x] 背景保留颜色、亮度、遮罩基础配置。
+- [x] JSON 配置导入 / 导出保留。
+- [x] 清理旧日历、天气、倒计时、粒子、网格拖拽和 widget 类型代码。
+- [x] 背景设置：类型切换（纯色/图片/视频）、图片本地上传（base64）、图片预览、视频控制（静音/循环）、填充模式、模糊。
+- [x] 搜索联想：Google Suggest API JSONP 方案（绕过 CORS），280ms 防抖，动态脚本注入自动清理。
+- [x] 搜索历史：自动保存搜索词到 `config.app.searchHistory`，去重最多 20 条，下拉显示最近 8 条，支持清空。
+- [x] 搜索键盘导航：↑↓ 快速选中联想/历史项（循环），Enter 执行选中项搜索，自动默认选中第一项。
+- [x] 下拉菜单位置修复：联想/历史下拉紧贴输入框，不因容器布局偏移。
 
-```
-/home/ran/Homepage/
-├── index.html                     # Web 入口
-├── package.json                   # 依赖配置
-├── vite.config.ts                 # 双构建目标 (web/extension)
-├── tailwind.config.js
-├── tsconfig.json
-├── README.md
-├── PROGRESS.md                    # 本文件
-├── startpage_dev_execution_brief.md  # 原始需求文档
-│
-├── extension/
-│   ├── manifest.json              # Chrome Extension V3
-│   ├── background.js
-│   └── icons/                     # 图标占位
-│
-├── scripts/
-│   └── build-extension.sh         # 扩展构建脚本
-│
-├── docs/superpowers/plans/
-│   └── 2026-05-02-startpage-v1.md # 详细实现计划（30个Task）
-│
-└── src/
-    ├── main.tsx                   # React 入口
-    ├── App.tsx                    # 主应用（widget 编排 + 设置面板 + 粒子）
-    ├── index.css                  # Tailwind 基础样式
-    ├── vite-env.d.ts
-    │
-    ├── adapters/
-    │   └── runtime.ts             # 环境检测 (web / extension)
-    │
-    ├── types/
-    │   ├── index.ts               # 统一导出
-    │   ├── layout.ts              # GridPosition, LayoutConfig
-    │   ├── search.ts              # SearchEngine, 默认引擎
-    │   ├── shortcut.ts            # Shortcut, ShortcutCategory
-    │   ├── widget.ts              # WidgetInstance, WidgetType
-    │   ├── background.ts          # BackgroundConfig, ParticleConfig
-    │   └── config.ts              # FullConfig, createDefaultConfig()
-    │
-    ├── stores/
-    │   └── configStore.ts         # Zustand 全局状态（load/save/import/export）
-    │
-    ├── services/
-    │   ├── storage/
-    │   │   ├── interface.ts       # StorageService 接口
-    │   │   ├── webStorage.ts      # localStorage 实现
-    │   │   ├── extensionStorage.ts # chrome.storage.local 实现
-    │   │   └── index.ts           # 工厂函数 getStorage()
-    │   └── weather/
-    │       ├── types.ts           # GeoResult, WeatherData, 天气代码映射
-    │       └── weatherService.ts  # Open-Meteo API + 30分钟缓存
-    │
-    ├── components/
-    │   ├── BackgroundLayer.tsx    # 背景渲染（颜色/图片/视频 + 遮罩）
-    │   └── Draggable.tsx          # 拖拽容器（网格定位、编辑模式、锁定）
-    │
-    ├── modules/
-    │   ├── layout/
-    │   │   ├── types.ts           # GridRect, PixelRect, GridConfig
-    │   │   ├── gridEngine.ts      # 网格引擎（逻辑坐标↔像素、吸附、对齐线）
-    │   │   └── useLayout.ts       # React Hook（ResizeObserver + 容器重算）
-    │   │
-    │   ├── clock/
-    │   │   ├── useClock.ts        # 时间 Hook（秒/分钟级刷新）
-    │   │   └── Clock.tsx          # 时钟显示组件
-    │   │
-    │   ├── search/
-    │   │   ├── useSearch.ts       # 搜索逻辑（查询、引擎切换、URL跳转）
-    │   │   ├── SearchEngineSwitch.tsx  # 引擎切换按钮组
-    │   │   └── SearchBar.tsx      # 搜索框组件
-    │   │
-    │   ├── shortcuts/
-    │   │   ├── useFavicon.ts      # Favicon 自动获取（Google S2 + 缓存）
-    │   │   ├── ShortcutIcon.tsx   # 单个快捷图标
-    │   │   └── ShortcutGrid.tsx   # 图标网格布局
-    │   │
-    │   ├── widgets/
-    │   │   ├── calendar/
-    │   │   │   ├── useCalendar.ts      # 日历状态（月份导航、日期计算）
-    │   │   │   └── CalendarWidget.tsx  # 月历组件
-    │   │   ├── weather/
-    │   │   │   └── WeatherWidget.tsx   # 天气组件（当前+5日预报）
-    │   │   └── countdown/
-    │   │       ├── useCountdown.ts     # 倒计时 Hook
-    │   │       └── CountdownWidget.tsx # 倒计时组件（多事件）
-    │   │
-    │   ├── background/
-    │   │   └── ParticleCanvas.tsx # Canvas 粒子动效
-    │   │
-    │   └── settings/
-    │       ├── SettingsNav.tsx    # 设置导航（12分类）
-    │       └── SettingsPanel.tsx  # 设置面板（导入导出、配置项）
-    │
-    └── entries/
-        ├── newtab.html            # 扩展入口 HTML
-        └── newtab.tsx             # 扩展入口 TSX
-```
+## 最近关键实现
 
----
+- `src/App.tsx`
+  - 承载首页主界面、自由布局、文件夹渲染、链接打开、链接拖动分类和排序。
+  - `FreeBlock` 用百分比坐标实现自由拖动，不做网格吸附。
+  - 链接拖拽使用 Pointer Events，窗口级 `pointermove / pointerup` 兜底。
+  - 拖动落点优先识别指针下的具体图标，再回退到文件夹容器。
+  - 图标图片禁用浏览器原生拖拽，避免抢走自定义拖拽事件。
 
-## 已完成的功能清单（V1）
+- `src/modules/layout/freeLayout.ts`
+  - 新的自由布局工具文件。
+  - 负责生成和合并 `time`、`search`、`link:*`、`folder:*` 的自由布局项。
+  - 链接和文件夹尺寸由全局布局配置统一控制。
 
-### 布局系统
-- [x] 逻辑网格坐标体系（gridX/gridY/gridW/gridH）
-- [x] 自由拖拽 + 网格吸附
-- [x] ResizeObserver 窗口变化自动重算
-- [x] 编辑模式 / 使用模式切换
-- [x] 元素锁定
+- `src/modules/clock/useClock.ts`
+  - 负责时间、公历日期、星期、农历日期。
+  - 农历日期通过 `Intl.DateTimeFormat('zh-CN-u-ca-chinese')` 生成。
+  - 农历显示文本不带前缀，示例：`三月十八`。
 
-### 时钟
-- [x] 当前时间显示（可选秒数）
-- [x] 日期 + 星期显示
-- [x] 24小时制开关
-- [x] 自动按秒/分钟刷新
+- `src/modules/search/SearchBar.tsx`
+  - 搜索框主组件，搜索栏 + 联想/历史下拉 + 搜索引擎切换三位一体。
+  - 下拉菜单紧贴输入框，键盘 ↑↓ Enter Esc 全导航，鼠标悬停同步高亮。
+  - JSONP 脚本注入获取 Google Suggest 联想词（绕过 CORS + AbortController 不可用问题）。
+  - 输入 280ms 防抖，旧请求自动清理 callback。
 
-### 搜索
-- [x] Bing / Google / Yandex 默认引擎
-- [x] 引擎快速切换
-- [x] 回车/按钮搜索
-- [x] 毛玻璃搜索框
+- `src/modules/search/useSearch.ts`
+  - 搜索核心逻辑 hook：查询、联想建议、搜索历史读写、搜索引擎切换。
+  - `addSearchHistory` / `clearSearchHistory` 持久化到 configStore。
 
-### 快捷图标
-- [x] 桌面式自由摆放
-- [x] Google S2 Favicon 自动获取
-- [x] 自定义图标 fallback
-- [x] 新标签页/当前页打开
-- [x] 显示/隐藏名称
+- `src/modules/settings/SettingsPanel.tsx`
+  - 设置面板已改为当前核心功能。
+  - 时间设置支持秒数、日期、星期、农历、自定义字体、字号、字重、颜色。
+  - 链接设置支持分类、文件夹底色、链接格式、打开方式。
+  - 布局设置支持时间/搜索框尺寸、链接统一尺寸、文件夹尺寸、文件夹名称开关。
+  - 背景设置支持类型切换（纯色/图片/视频）、图片/视频本地上传、填充模式、模糊、亮度、遮罩、视频静音/循环。
 
-### 天气
-- [x] Open-Meteo 地理编码 + 天气预报
-- [x] 温度/风速/湿度/天气描述
-- [x] 5日预报（详细模式）
-- [x] 30分钟缓存
+- `src/stores/configStore.ts`
+  - 配置加载时做兼容合并。
+  - 旧配置自动补齐链接显示模式、链接排序字段、文件夹底色、文件夹尺寸、搜索历史等新字段。
+  - `addSearchHistory` / `clearSearchHistory` 方法。
 
-### 日历
-- [x] 月历视图 + 月份切换
-- [x] 当天高亮
-- [x] 中文星期头
+- `src/components/BackgroundLayer.tsx`
+  - 渲染纯色/图片/视频背景 + 遮罩覆盖层。
+  - 支持 brightness / blur CSS filter 统一控制。
 
-### 倒计时
-- [x] 多事件支持
-- [x] 天/时/分/秒实时更新
-- [x] 已过去/剩余语义
+## 数据结构要点
 
-### 背景
-- [x] 纯色/图片/视频背景
-- [x] 亮度/模糊/遮罩调整
-- [x] 粒子动效（Canvas）
+- `Shortcut.displayMode`: `icon` 或 `card`。
+- `Shortcut.sortOrder`: 链接在当前分类中的排序字段。
+- `Shortcut.categoryId`: 链接所属文件夹 / 分类。
+- `ShortcutCategory.backgroundColor`: 文件夹底色。
+- `LayoutConfig.linkIconSize`: 图标模式统一边长。
+- `LayoutConfig.linkCardWidth` / `linkCardHeight`: 卡片模式统一尺寸。
+- `LayoutConfig.folderSize`: 文件夹预览边长。
+- `LayoutConfig.showFolderLabels`: 是否显示文件夹名称。
+- `ClockConfig.showLunarDate`: 是否显示农历日期。
+- `AppConfig.searchHistory`: 搜索历史，去重最多 20 条，持久化随配置导出。
+- `BackgroundConfig.type`: `color` / `image` / `video` 三选一。
+- `BackgroundConfig.fillMode`: `cover` / `contain` / `stretch` / `center`。
 
-### 设置
-- [x] 12分类导航面板
-- [x] JSON 导入导出
-- [x] 低性能模式
-- [x] 重置默认配置
+## 验证状态
 
-### 扩展
-- [x] Chrome Extension V3 manifest
-- [x] 新标签页替换
-- [x] chrome.storage.local 适配
-- [x] 双构建脚本
-
----
-
-## Git 历史
-
-```
-6ba2d4a docs: add README and finalize project structure
-0ff5e3d feat: implement settings panel, particle effects, and extension build
-26af7d8 feat: implement widgets - calendar, weather (Open-Meteo), countdown
-eca7060 feat: implement core modules - clock, search bar with engines, shortcut icons with favicon
-605b611 feat: implement layout kernel with grid engine, drag/drop, and background layer
-add19dc feat: initialize project foundation with types, storage, and config store
-cadd1fd chore: initial commit with spec and plan documents
-```
-
----
-
-## 命令速查
+最近一次验证（2026-05-04 会话）通过：
 
 ```bash
-cd /home/ran/Homepage
-
-npm run dev              # 开发服务器 → http://localhost:5173
-npm run build:web        # 网页版构建 → dist/
-npm run build:ext        # 扩展版构建
-bash scripts/build-extension.sh  # 复制扩展文件 → dist-extension/
-
-npx tsc --noEmit         # TypeScript 类型检查
+npx tsc --noEmit
+npm run build:web
+npm run build:ext
 ```
 
----
+Web 构建输出到 `dist/`，扩展构建输出到 `dist-extension/`。
 
-## V1.1 待开发功能
+## 开发服务器
 
-### 2026-05-03 已调优
+常用启动命令：
 
-- [x] 修复拖拽组件移动中反复吸附导致的视觉瞬移：拖动中使用 `transform` 平滑预览，释放时再写入网格坐标。
-- [x] 拖拽改为 Pointer Events + pointer capture，支持鼠标/触控并能在指针离开组件时继续结束拖拽。
-- [x] 网格吸附按组件宽高限制边界，避免拖到边缘后组件主体跑出可视区域。
-- [x] `useLayout` 改为随布局配置和容器尺寸同步生成 `GridEngine`，避免设置变化后继续使用过期 engine。
-- [x] 拖拽结束后立即保存布局配置，减少关闭页面前未保存导致的位置丢失。
+```bash
+npm run dev
+```
 
-| 功能 | 说明 |
-|---|---|
-| 快捷图标分类面板 | 左侧分类 + 右侧图标抽屉 |
-| 搜索引擎管理 UI | 新增/编辑/删除/排序/分类 |
-| 背景上传 UI | 本地图片/视频选择预览 |
-| 元素缩放把手 | 目前只支持拖拽，不支持拖角缩放 |
-| 右键上下文菜单 | 添加/编辑/删除/锁定 |
-| 组件细化设置 | 各组件自有配置项完善 |
-| 更多粒子类型 | 飘雪/微光等 |
-| 配置版本迁移 | 导入旧版本配置自动升级 |
+本轮会话中曾启动到 `http://localhost:5175/`。下次开发时端口可能变化，以 Vite 输出为准。
 
----
+## 已删除的旧模块
 
-## 如何在其他对话中恢复
+这些旧功能已经不符合当前方向，删除是有意的：
 
-1. 将本文件内容粘贴到新对话开头
-2. 说明要做的具体功能（参考上方 V1.1 待开发列表）
-3. 所有代码在 `/home/ran/Homepage/` 下
-4. 关键文档：`startpage_dev_execution_brief.md`（需求）、`docs/superpowers/plans/2026-05-02-startpage-v1.md`（实现计划）
+- `src/components/Draggable.tsx`
+- `src/modules/background/ParticleCanvas.tsx`
+- `src/modules/clock/Clock.tsx`
+- `src/modules/layout/gridEngine.ts`
+- `src/modules/layout/types.ts`
+- `src/modules/layout/useLayout.ts`
+- `src/modules/shortcuts/ShortcutGrid.tsx`
+- `src/modules/shortcuts/ShortcutIcon.tsx`
+- `src/modules/widgets/calendar/*`
+- `src/modules/widgets/countdown/*`
+- `src/modules/widgets/weather/*`
+- `src/services/weather/*`
+- `src/types/widget.ts`
+
+## 后续优先级
+
+1. 搜索框样式细化（聚焦态动效、毛玻璃质感、响应式宽度等）。
+2. 文件夹拖拽排序继续实际手测和打磨，尤其是触控板、触屏、不同浏览器里的手感。
+3. 链接和文件夹交互细节继续优化，例如拖动占位、排序动画、长按触发阈值。
+4. 链接 favicon 缓存或 fallback 策略优化。
+5. 配置版本迁移机制，避免未来字段继续增加后旧配置行为不稳定。
+6. 扩展版打包脚本和安装说明再核对一遍。
+7. 搜索联想支持当前搜索引擎的 suggest API（目前固定 Google Suggest）。
+
+## 接手注意事项
+
+- 不要恢复旧 widget / 天气 / 日历 / 倒计时 / 粒子路线。
+- 不要重新引入网格吸附；当前要求是任意自由拖动。
+- 文件夹应保持手机桌面式大文件夹，而不是单个文件夹图标入口。
+- 文件夹里的图标应该能直接打开链接，也应该能拖动排序和拖到其他文件夹。
+- 链接尺寸应保持全局统一，不要给每个链接单独宽高。
+- 日期行农历只显示 `三月十八` 这类文本，不显示 `农历三月十八`。
+
+## 关键文件
+
+- `src/App.tsx` — 极简首页、自由拖动布局、链接文件夹、拖动分类与排序。
+- `src/modules/layout/freeLayout.ts` — 自由布局默认值和合并逻辑。
+- `src/modules/clock/useClock.ts` — 时间、公历、星期、农历日期。
+- `src/modules/settings/SettingsPanel.tsx` — 设置面板。
+- `src/modules/settings/SettingsNav.tsx` — 设置导航。
+- `src/stores/configStore.ts` — 配置加载、兼容合并、持久化。
+- `src/types/config.ts` — 总配置结构。
+- `src/types/layout.ts` — 布局配置结构。
+- `src/types/shortcut.ts` — 链接和分类结构。

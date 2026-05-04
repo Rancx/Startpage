@@ -1,21 +1,21 @@
 # StartPage
 
-可高度自定义的浏览器起始页 / 新标签页系统。支持 Chrome/Edge 扩展版和独立网页版。
+一个简洁的浏览器起始页 / 新标签页。支持 Chrome/Edge 扩展版和独立网页版。
 
-## 功能
+## 当前方向
 
-- **时钟** — 时间/日期/星期显示，可选秒数、24小时制
-- **搜索框** — 多引擎搜索（Bing/Google/Yandex + 自定义），引擎快速切换
-- **桌面图标** — 网站快捷入口，自动获取 favicon，支持分类
-- **日历组件** — 月历视图，当天高亮，月份切换
-- **天气组件** — Open-Meteo 免费天气 API，温度/风速/湿度，5日预报
-- **倒计时组件** — 多事件支持，天/时/分/秒实时更新
-- **背景系统** — 本地图片/视频/纯色背景，亮度/模糊/遮罩可调
-- **粒子动效** — 可选开启的轻量 Canvas 粒子效果
-- **网格布局** — 逻辑坐标网格系统，自由拖拽 + 吸附对齐，缩放不乱
-- **设置面板** — 12个配置分类，JSON 导入导出
-- **低性能模式** — 关闭动效、降低粒子密度
-- **编辑模式** — 可视化拖拽调整所有元素位置
+- **时间日期** — 显示当前时间、日期、星期和农历日期，支持字号、日期字号、字体、字重、颜色和自定义字体。
+- **搜索框** — 支持 Bing / Google / Yandex 和自定义搜索引擎。
+- **搜索引擎管理** — 添加、编辑、删除、启用、设置默认搜索引擎。
+- **链接** — 管理常用链接，支持新标签页或当前页打开、仅图标/卡片两种显示格式。
+- **分类文件夹** — 分类会在首页显示为手机桌面式大文件夹，支持自定义底色、名称显示开关，内部图标可直接打开链接。
+- **拖动分类与排序** — 链接图标可直接拖到其他文件夹中，也可在文件夹内拖动调整顺序。
+- **统一链接尺寸** — 图标、卡片和文件夹尺寸全局统一，图标会按框体自适应放大。
+- **自由布局** — 时间、搜索框、文件夹和未分类链接可自由拖动，不做网格吸附。
+- **背景基础设置** — 当前支持背景色、亮度、遮罩；后续再补背景上传和更换。
+- **配置导入导出** — JSON 备份和恢复。
+
+不再展示日历、天气、倒计时、粒子和复杂组件面板。
 
 ## 技术栈
 
@@ -26,8 +26,8 @@ React 18 · TypeScript 5 · Vite 5 · Zustand · Tailwind CSS · Lucide Icons
 ```bash
 npm install
 npm run dev          # 启动开发服务器 (http://localhost:5173)
-npm run build:web    # 构建网页版 → dist/
-npm run build:ext    # 构建扩展版 → dist-extension/
+npm run build:web    # 构建网页版 -> dist/
+npm run build:ext    # 构建扩展版 -> dist-extension/
 ```
 
 ## 安装扩展
@@ -38,31 +38,6 @@ npm run build:ext    # 构建扩展版 → dist-extension/
 4. 点击「加载已解压的扩展程序」
 5. 选择 `dist-extension/` 目录
 
-## 项目结构
-
-```
-src/
-  adapters/          # 环境适配 (web / extension)
-  components/        # 通用组件 (Draggable, BackgroundLayer)
-  modules/
-    layout/          # 布局内核 (GridEngine, useLayout)
-    clock/           # 时钟模块
-    search/          # 搜索模块
-    shortcuts/       # 快捷图标模块
-    widgets/
-      calendar/      # 日历组件
-      weather/       # 天气组件
-      countdown/     # 倒计时组件
-    background/      # 粒子动效
-    settings/        # 设置面板
-  services/
-    storage/         # 存储抽象层 (localStorage / chrome.storage)
-    weather/         # Open-Meteo API 封装
-  stores/            # Zustand 状态管理
-  types/             # TypeScript 类型定义
-extension/           # Chrome 扩展配置
-```
-
 ## 配置导入导出
 
-设置面板 → 数据管理 → 导出/导入 JSON 配置文件。配置文件包含所有布局、引擎、图标、组件设置。
+设置面板 -> 数据 -> 导出/导入 JSON 配置文件。

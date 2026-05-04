@@ -3,3 +3,14 @@
 @tailwind utilities;
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body, #root { width: 100%; height: 100%; overflow: hidden; }
+
+select option {
+  color: #e5e7eb;
+  background-color: #18181b;
+}
+
+select option:checked,
+select option:hover {
+  color: #ffffff;
+  background-color: #27272a;
+}

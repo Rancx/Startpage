@@ -1,19 +1,22 @@
 import React from 'react';
+import {
+  Clock3,
+  Database,
+  Image,
+  Link,
+  Ruler,
+  Search,
+  type LucideIcon,
+} from 'lucide-react';
 
 const NAV_ITEMS = [
-  { key: 'general', label: '全局配置', icon: '⚙️' },
-  { key: 'search', label: '搜索配置', icon: '🔍' },
-  { key: 'engines', label: '搜索引擎', icon: '🌐' },
-  { key: 'shortcuts', label: '快捷图标', icon: '📌' },
-  { key: 'calendar', label: '日历组件', icon: '📅' },
-  { key: 'weather', label: '天气组件', icon: '☁️' },
-  { key: 'countdown', label: '倒计时组件', icon: '⏱️' },
-  { key: 'clock', label: '时间显示', icon: '🕐' },
-  { key: 'background', label: '背景设置', icon: '🖼️' },
-  { key: 'particle', label: '动效设置', icon: '✨' },
-  { key: 'layout', label: '布局设置', icon: '📐' },
-  { key: 'data', label: '数据管理', icon: '💾' },
-];
+  { key: 'general', label: '时间', icon: Clock3 },
+  { key: 'engines', label: '搜索引擎', icon: Search },
+  { key: 'links', label: '链接', icon: Link },
+  { key: 'layout', label: '布局', icon: Ruler },
+  { key: 'background', label: '背景', icon: Image },
+  { key: 'data', label: '数据', icon: Database },
+] satisfies { key: string; label: string; icon: LucideIcon }[];
 
 interface Props {
   active: string;
@@ -22,18 +25,19 @@ interface Props {
 
 export const SettingsNav: React.FC<Props> = ({ active, onSelect }) => {
   return (
-    <div className="w-44 flex-shrink-0 flex flex-col gap-0.5 overflow-y-auto pr-2">
+    <div className="w-36 flex-shrink-0 flex flex-col gap-1 overflow-y-auto pr-2">
       {NAV_ITEMS.map((item) => (
         <button
           key={item.key}
+          type="button"
           onClick={() => onSelect(item.key)}
-          className={`text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+          className={`flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
             active === item.key
-              ? 'bg-white/12 text-white'
-              : 'text-white/40 hover:bg-white/5 hover:text-white/60'
+              ? 'bg-white/[0.12] text-white'
+              : 'text-white/[0.45] hover:bg-white/[0.07] hover:text-white/70'
           }`}
         >
-          <span className="mr-2">{item.icon}</span>
+          <item.icon size={15} strokeWidth={1.8} />
           {item.label}
         </button>
       ))}
