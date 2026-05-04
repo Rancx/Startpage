@@ -58,8 +58,7 @@ export function useSearch() {
 
       script.src = suggestUrl
         .replace('{query}', encodeURIComponent(query.trim()))
-        + (suggestUrl.includes('?') ? '&' : '?')
-        + `jsonp=${callbackName}`;
+        .replace('{callback}', callbackName);
       script.onerror = () => {
         cleanup();
         setSuggestions([]);
