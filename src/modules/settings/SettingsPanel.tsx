@@ -524,27 +524,42 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
 
             {activeNav === 'engines' && (
               <div className="space-y-4">
-                <label className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.05] px-4 py-3">
-                  <div className="space-y-0.5">
-                    <span className="text-sm text-white/80">显示搜索按钮</span>
-                    <span className="block text-xs text-white/[0.35]">关闭后使用回车键搜索</span>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={config.app.showSearchButton}
-                    onClick={() => updateConfig({ app: { ...config.app, showSearchButton: !config.app.showSearchButton } })}
-                    className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-white/[0.35] ${
-                      config.app.showSearchButton ? 'bg-indigo-500' : 'bg-white/[0.15]'
-                    }`}
-                  >
-                    <span
-                      className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
-                        config.app.showSearchButton ? 'translate-x-4' : 'translate-x-0'
-                      }`}
+                <div className="space-y-3 rounded-lg border border-white/10 bg-white/[0.05] px-4 py-3">
+                  <label className="flex items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <span className="text-sm text-white/80">搜索框颜色</span>
+                      <span className="block text-xs text-white/[0.35]">控制搜索框和下拉菜单的毛玻璃色调</span>
+                    </div>
+                    <input
+                      type="color"
+                      value={config.app.searchColor}
+                      onChange={(e) => updateConfig({ app: { ...config.app, searchColor: e.target.value } })}
+                      className="h-7 w-9 cursor-pointer rounded border border-white/[0.15] bg-transparent"
                     />
-                  </button>
-                </label>
+                  </label>
+                  <div className="border-t border-white/[0.06]" />
+                  <label className="flex items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <span className="text-sm text-white/80">显示搜索按钮</span>
+                      <span className="block text-xs text-white/[0.35]">关闭后使用回车键搜索</span>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={config.app.showSearchButton}
+                      onClick={() => updateConfig({ app: { ...config.app, showSearchButton: !config.app.showSearchButton } })}
+                      className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-white/[0.35] ${
+                        config.app.showSearchButton ? 'bg-indigo-500' : 'bg-white/[0.15]'
+                      }`}
+                    >
+                      <span
+                        className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                          config.app.showSearchButton ? 'translate-x-4' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                  </label>
+                </div>
 
                 <div className="flex items-center justify-between gap-3">
                   <h3 className={sectionTitleClass}>搜索引擎管理</h3>

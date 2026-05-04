@@ -41,6 +41,7 @@ export interface AppConfig {
   language: string;
   searchHistory: string[];
   showSearchButton: boolean;
+  searchColor: string;
 }
 
 export const DEFAULT_APP: AppConfig = {
@@ -48,6 +49,7 @@ export const DEFAULT_APP: AppConfig = {
   editMode: false, language: 'zh-CN',
   searchHistory: [],
   showSearchButton: false,
+  searchColor: '#ffffff',
 };
 
 export interface FullConfig {
