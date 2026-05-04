@@ -130,7 +130,7 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
   load: async () => {
     const storage = getStorage();
     const saved = await storage.get<FullConfig>(STORAGE_KEY);
-    restoreMediaFromStore();
+    await restoreMediaFromStore();
 
     if (saved) {
       const merged = mergeConfig(saved);
