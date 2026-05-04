@@ -7,153 +7,138 @@
 ## 当前产品范围
 
 - 时间 / 日期 / 星期 / 农历日期
-- 搜索框
-- 搜索引擎管理
-- 常用链接
-- 手机桌面式链接文件夹
-- 自由拖动布局，不使用网格吸附
-- 背景基础设置
+- 搜索框（多引擎联想 + 搜索历史 + 键盘导航）
+- 搜索引擎管理（新增、编辑、删除、默认引擎）
+- 常用链接（仅图标/卡片两种显示格式）
+- 手机桌面式链接文件夹（3x3 预览、展开列表、拖拽排序）
+- 自由拖动布局（百分比坐标、不做网格吸附）
+- 背景设置（纯色/图片/视频、毛玻璃色彩、填充模式、亮度、模糊、遮罩）
+- 可自定义标签页标题
 - JSON 配置导入 / 导出
-
-明确不再保留：日历、天气、倒计时、粒子效果、widget 编排面板、旧网格吸附布局。
-
-## 当前界面状态
-
-首页现在只展示核心内容：
-
-- 时间日期区域：显示时间、日期、星期、农历日期。农历不带“农历”前缀，格式示例为 `三月十八`。
-- 搜索框：支持当前默认搜索引擎搜索，并保留搜索引擎快速切换。
-- 链接文件夹：分类以类似手机桌面大文件夹的形式显示，内部直接预览链接图标。
-- 未分类链接：仍作为独立链接块显示，可自由拖动。
-- 设置按钮：右下角打开设置面板。
 
 ## 已完成功能
 
 - [x] 首页重构为极简布局：时间、搜索框、链接文件夹。
-- [x] 移除首页日历、天气、倒计时、粒子和 widget 编排展示。
-- [x] 设置面板收缩为：时间、搜索引擎、链接、布局、背景、数据。
+- [x] 设置面板：时间、搜索引擎、链接、布局、背景、数据。
 - [x] 搜索引擎管理 UI：新增、编辑、删除、启用、快速切换、设为默认。
 - [x] 链接管理 UI：新增、编辑、删除、显示/隐藏、选择打开方式。
-- [x] 时间、搜索框、文件夹和未分类链接支持自由拖动，不做网格吸附。
-- [x] 自由布局使用百分比坐标保存，拖动后立即持久化。
-- [x] 时间日期支持字号、日期字号、字体、字重和颜色配置。
-- [x] 时间日期支持自定义字体选项。
-- [x] 日期行支持显示农历日期，格式为 `三月十八`。
-- [x] 日期行支持单独开关：公历日期、星期、农历日期。
-- [x] 每一个未分类链接都作为独立元素渲染和拖动，不再集中在一个链接区域中。
-- [x] 单个链接支持 `仅图标` 和 `卡片` 两种显示格式。
-- [x] 链接分类支持新增、编辑、删除，并可分配到每个链接。
-- [x] 每个链接文件夹支持自定义背景底色。
-- [x] 文件夹名称支持全局显示/隐藏开关，默认隐藏。
-- [x] 链接尺寸改为全局统一：图标模式、卡片模式、文件夹都有统一尺寸。
-- [x] 图标按框体自适应放大，避免图标过小。
-- [x] 分类在首页显示为手机桌面式大文件夹，内部 3x3 预览链接图标。
-- [x] 文件夹内预览图标可直接打开链接。
-- [x] 文件夹图标数量超过预览格时，以 `+N` 入口展开完整列表。
-- [x] 链接图标支持拖动到其他文件夹中快速调整分类。
-- [x] 文件夹内图标支持拖动排序。
-- [x] 展开的文件夹列表里也支持拖动排序和跨文件夹分类。
-- [x] 背景保留颜色、亮度、遮罩基础配置。
-- [x] JSON 配置导入 / 导出保留。
-- [x] 清理旧日历、天气、倒计时、粒子、网格拖拽和 widget 类型代码。
-- [x] 背景设置：类型切换（纯色/图片/视频）、图片本地上传（base64）、图片预览、视频控制（静音/循环）、填充模式、模糊。
-- [x] 搜索联想：Google Suggest API JSONP 方案（绕过 CORS），280ms 防抖，动态脚本注入自动清理。
-- [x] 搜索历史：自动保存搜索词到 `config.app.searchHistory`，去重最多 20 条，下拉显示最近 8 条，支持清空。
-- [x] 搜索键盘导航：↑↓ 快速选中联想/历史项（循环），Enter 执行选中项搜索，自动默认选中第一项。
-- [x] 下拉菜单位置修复：联想/历史下拉紧贴输入框，不因容器布局偏移。
-- [x] 多引擎搜索联想：内置已知 suggest URL 映射表（Google/Bing/DuckDuckGo/Yahoo/Baidu/Yandex），自定义引擎自动匹配域名，未匹配回退 Google。
-- [x] JSONP 回调参数适配：各引擎使用正确的 callback 参数名（Bing=JsonCallback，百度=cb 等），通过 `{callback}` 模板占位。
-- [x] 本地 favicon 缓存：多源竞速（DuckDuckGo/Google/Edge/直连），首次成功转 base64 存 localStorage，后续零网络加载。
-- [x] 搜索按钮可配置：`showSearchButton` 默认隐藏，设置中可开启。
-- [x] 搜索框统一色彩：`searchColor` 字段控制搜索框和下拉的毛玻璃色调 + 文字色，支持颜色选择器。
+- [x] 自由拖动布局，百分比坐标保存，不做网格吸附。
+- [x] 时间日期：字号、日期字号、字体、字重、颜色、自定义字体。
+- [x] 农历日期：格式 `三月十八`，可单独开关。
+- [x] 日期行开关：公历日期、星期、农历日期。
+- [x] 链接显示格式：`仅图标` 和 `卡片`，统一全局尺寸。
+- [x] 链接分类：新增、编辑、删除、分配链接。
+- [x] 手机桌面式大文件夹：3x3 图标预览 + `+N` 展开 + 拖动排序和跨文件夹分类。
+- [x] 文件夹名称全局显示/隐藏开关，默认隐藏。
+- [x] 文件夹自定义背景底色（muted 毛玻璃调色板，旧鲜艳色自动迁移）。
+- [x] 背景：类型切换（纯色/图片/视频）、本地上传、填充模式、亮度、模糊、遮罩、视频静音/循环。
+- [x] JSON 配置导入 / 导出。
+- [x] 多引擎搜索联想：Google/Bing/DuckDuckGo/Yahoo/Baidu/Yandex 内置映射，自定义引擎自动匹配域名。
+- [x] 搜索联想双模式：fetch（Bing/DDG/Yandex）+ JSONP（Google/Yahoo/Baidu），extension 内全用 fetch。
+- [x] 搜索历史：去重最多 20 条，下拉显示最近 8 条，支持清空。
+- [x] 搜索键盘导航：↑↓ 循环选中、Enter 执行搜索。
+- [x] 搜索按钮可配置：默认隐藏，回车搜索。
+- [x] 搜索框统一色彩：`searchColor` 字段控制毛玻璃色调 + 文字色，颜色选择器。
+- [x] 本地 favicon 缓存：多源顺序加载（DDG/Edge/直连），URL 缓存到 localStorage，零网络二次加载。
+- [x] 可自定义标签页标题：`pageTitle` 字段，实时更新 `document.title`。
+- [x] 背景设置性能优化：BackgroundLayer 按字段订阅、滑块 60ms 防抖、图片上传自动压缩 1920px JPEG。
+- [x] 媒体分离存储：视频/图片 Blob 存 IndexedDB，Zustand 只存轻量 blob URL。
+- [x] 同步快启：fastboot 缓存到 localStorage，页面瞬间显示上次状态。
+- [x] 视频无感显示：入口 await load() 完成后才渲染 React，消除背景色闪烁。
+- [x] 扩展 CSP 合规：无内联脚本，host_permissions 授权 suggest API 域名。
+- [x] 清理旧代码：日历、天气、倒计时、粒子、网格拖拽、widget 类型。
 
-## 最近关键实现
+## 2026-05-04 开发日志
 
-- `src/App.tsx`
-  - 承载首页主界面、自由布局、文件夹渲染、链接打开、链接拖动分类和排序。
-  - `FreeBlock` 用百分比坐标实现自由拖动，不做网格吸附。
-  - 链接拖拽使用 Pointer Events，窗口级 `pointermove / pointerup` 兜底。
-  - 拖动落点优先识别指针下的具体图标，再回退到文件夹容器。
-  - 图标图片禁用浏览器原生拖拽，避免抢走自定义拖拽事件。
+### 多引擎搜索联想
+- `src/types/search.ts`：新增 `suggestUrl` 字段 + `KNOWN_SUGGEST_URLS` 6 引擎映射
+- `src/stores/configStore.ts`：`matchSuggestUrl` 自动从 templateUrl 域名匹配
+- `src/modules/search/useSearch.ts`：动态 suggestUrl（当前引擎 → Google fallback），通用 JSON 解析
+- 修复：`{callback}` 占位符嵌入 URL 模板，各引擎使用正确的 callback 参数名
+- 修复：Bing/DDG/Yandex 改用 fetch（不支持 JSONP），Google/百度/Yahoo 保持 JSONP
+- 修复：extension 内全用 fetch（host_permissions 跨域，CSP 禁 JSONP）
 
-- `src/modules/layout/freeLayout.ts`
-  - 新的自由布局工具文件。
-  - 负责生成和合并 `time`、`search`、`link:*`、`folder:*` 的自由布局项。
-  - 链接和文件夹尺寸由全局布局配置统一控制。
+### 本地 favicon 缓存
+- `src/modules/shortcuts/useFavicon.ts`：多源顺序加载（DDG → Edge → 直连 `/favicon.ico`）
+- 首次成功加载的 URL 缓存到 localStorage，后续零网络
+- 修复：去掉 crossOrigin 避免 CORS 控制台报错
+- 修复：移除 Google favicon 源（用户网络不可达）
 
-- `src/modules/clock/useClock.ts`
-  - 负责时间、公历日期、星期、农历日期。
-  - 农历日期通过 `Intl.DateTimeFormat('zh-CN-u-ca-chinese')` 生成。
-  - 农历显示文本不带前缀，示例：`三月十八`。
+### 搜索框 UI 优化
+- `src/modules/search/SearchBar.tsx` + `src/types/config.ts`：
+  - `showSearchButton`：搜索按钮可配置，默认隐藏
+  - `searchColor`：统一毛玻璃色彩控制，颜色选择器
+  - 下拉菜单与搜索框同毛玻璃质感
+- `hexToRgb` / `rgba` 工具函数，所有颜色从 `searchColor` 衍生
 
-- `src/modules/search/SearchBar.tsx`
-  - 搜索框主组件，搜索栏 + 联想/历史下拉 + 搜索引擎切换三位一体。
-  - 下拉菜单紧贴输入框，键盘 ↑↓ Enter Esc 全导航，鼠标悬停同步高亮。
-  - JSONP 脚本注入获取 Google Suggest 联想词（绕过 CORS + AbortController 不可用问题）。
-  - 输入 280ms 防抖，旧请求自动清理 callback。
+### 文件夹底色
+- `src/types/shortcut.ts`：默认色从鲜艳改为 muted 中调（与"开发"同色系）
+- `src/stores/configStore.ts`：`LEGACY_CATEGORY_COLORS` 自动迁移旧配置
 
-- `src/modules/search/useSearch.ts`
-  - 搜索核心逻辑 hook：查询、联想建议、搜索历史读写、搜索引擎切换。
-  - 动态 suggest URL 获取（activeEngine.suggestUrl → Google fallback）。
-  - `extractSuggestions` 通用响应解析，兼容 `string[]` 和 `[string][]` 格式。
-  - `addSearchHistory` / `clearSearchHistory` 持久化到 configStore。
+### 标签页标题
+- `src/types/config.ts`：`AppConfig.pageTitle`，默认 `'StartPage'`
+- `src/App.tsx`：`useEffect` 同步 `document.title`
 
-- `src/modules/settings/SettingsPanel.tsx`
-  - 设置面板已改为当前核心功能。
-  - 时间设置支持秒数、日期、星期、农历、自定义字体、字号、字重、颜色。
-  - 链接设置支持分类、文件夹底色、链接格式、打开方式。
-  - 布局设置支持时间/搜索框尺寸、链接统一尺寸、文件夹尺寸、文件夹名称开关。
-  - 背景设置支持类型切换（纯色/图片/视频）、图片/视频本地上传、填充模式、模糊、亮度、遮罩、视频静音/循环。
+### 背景设置性能
+- `src/components/BackgroundLayer.tsx`：按字段订阅代替全对象订阅
+- `src/modules/settings/SettingsPanel.tsx`：滑块/颜色选择器 60ms 防抖，图片上传压缩至 1920px JPEG 85%
+- `src/services/mediaStore.ts`：媒体从 Zustand 分离，先用 localStorage，后切 IndexedDB（无限容量）
+- `src/stores/configStore.ts`：
+  - `updateConfig` 500ms 防抖自动保存
+  - `writeFastBoot` 同步缓存到 localStorage 实现快启
+  - 入口 await load() 完成后才 render React
 
-- `src/stores/configStore.ts`
-  - 配置加载时做兼容合并。
-  - 旧配置自动补齐链接显示模式、链接排序字段、文件夹底色、文件夹尺寸、搜索历史等新字段。
-  - `addSearchHistory` / `clearSearchHistory` 方法。
+### 扩展打包
+- `extension/manifest.json`：更新描述、修复 newtab 路径、添加 host_permissions
+- `extension/icons/`：生成 16/48/128 占位图标
+- `scripts/build-extension.sh`：构建脚本
+- 输出：`dist-extension/` + `StartPage-v1.0.0.zip`
 
-- `src/components/BackgroundLayer.tsx`
-  - 渲染纯色/图片/视频背景 + 遮罩覆盖层。
-  - 支持 brightness / blur CSS filter 统一控制。
+### 已废弃方向
+- Wallpaper Engine 场景壁纸 (`scene.pkg`)：浏览器无法渲染 DirectX 场景格式，暂停开发
+
+### Bug 修复记录
+| Bug | 根因 | 修复 |
+|-----|------|------|
+| 背景视频刷新后丢失 | localStorage 5MB 配额吞掉大文件 | 媒体切到 IndexedDB（Blob 存储） |
+| 静默媒体丢失 | save() 在 FileReader 完成前删除媒体键 | setVideo/setImage 即时持久化 |
+| 新标签页 loading 闪烁 | load() async 期间显示 Loading | 去掉 Loading，立即渲染 |
+| 新标签页黑屏闪烁 | fastboot 未读，背景色用默认值 | fastboot 同步初始化 + body 背景色 |
+| 视频闪最后一下 | React 在 load() 完成前渲染 | 入口 await load()，React 延迟渲染 |
+| 非 Google 联想失效 | fetch 用 JSONP（script 标签），API 只返回 JSON | 双模式：fetch + JSONP |
+| 扩展联想全失效 | CSP `script-src 'self'` 阻止 JSONP | 扩展内全用 fetch + host_permissions |
+| CORS 控制台报错 | favicon 用 `crossOrigin='anonymous'` | 去掉 crossOrigin，纯展示不需要 |
+| CSP 内联脚本报错 | HTML `<script>` 标签被 CSP 拦截 | 移到模块入口文件 |
 
 ## 数据结构要点
 
-- `Shortcut.displayMode`: `icon` 或 `card`。
-- `Shortcut.sortOrder`: 链接在当前分类中的排序字段。
-- `Shortcut.categoryId`: 链接所属文件夹 / 分类。
-- `ShortcutCategory.backgroundColor`: 文件夹底色。
-- `LayoutConfig.linkIconSize`: 图标模式统一边长。
-- `LayoutConfig.linkCardWidth` / `linkCardHeight`: 卡片模式统一尺寸。
-- `LayoutConfig.folderSize`: 文件夹预览边长。
-- `LayoutConfig.showFolderLabels`: 是否显示文件夹名称。
-- `ClockConfig.showLunarDate`: 是否显示农历日期。
-- `AppConfig.searchHistory`: 搜索历史，去重最多 20 条，持久化随配置导出。
-- `BackgroundConfig.type`: `color` / `image` / `video` 三选一。
-- `BackgroundConfig.fillMode`: `cover` / `contain` / `stretch` / `center`。
+- `SearchEngine.suggestUrl`: 联想 API 模板，`{query}` 和 `{callback}` 占位
+- `Shortcut.displayMode`: `icon` 或 `card`
+- `ShortcutCategory.backgroundColor`: 文件夹底色
+- `LayoutConfig.showFolderLabels`: 是否显示文件夹名称
+- `AppConfig.searchHistory`: 搜索历史，去重最多 20 条
+- `AppConfig.showSearchButton`: 搜索按钮开关
+- `AppConfig.searchColor`: 搜索框毛玻璃色彩
+- `AppConfig.pageTitle`: 标签页标题
+- `BackgroundConfig.type`: `color` / `image` / `video`
 
 ## 验证状态
 
-最近一次验证（2026-05-04 会话）通过：
+2026-05-04 最终验证通过：
 
 ```bash
-npx tsc --noEmit
-npm run build:web
-npm run build:ext
+npx tsc --noEmit        # 零错误
+npm run build:web       # dist/ 225 kB
+npm run build:ext       # dist-extension/ 225 kB
 ```
-
-V1 核心功能 + 本次增强（多引擎联想、本地 favicon、搜索色彩/按钮配置）全部通过。
 
 ## 开发服务器
 
-常用启动命令：
-
 ```bash
-npm run dev
+npm run dev             # http://localhost:5173
 ```
 
-本轮会话中曾启动到 `http://localhost:5175/`。下次开发时端口可能变化，以 Vite 输出为准。
-
 ## 已删除的旧模块
-
-这些旧功能已经不符合当前方向，删除是有意的：
 
 - `src/components/Draggable.tsx`
 - `src/modules/background/ParticleCanvas.tsx`
@@ -171,29 +156,35 @@ npm run dev
 
 ## 后续优先级
 
-1. 文件夹拖拽排序继续实际手测和打磨，尤其是触控板、触屏、不同浏览器里的手感。
-2. 链接和文件夹交互细节继续优化，例如拖动占位、排序动画、长按触发阈值。
-3. 配置版本迁移机制，避免未来字段继续增加后旧配置行为不稳定。
-4. 扩展版打包脚本和安装说明再核对一遍。
-5. 背景支持 Wallpaper Engine 壁纸格式。
+1. 文件夹拖拽排序打磨（触控板/触屏/不同浏览器）
+2. 链接交互细节（拖动占位、排序动画、长按阈值）
+3. 配置版本迁移机制
+4. 扩展版自动打包优化
+5. 背景 Wallpaper Engine 格式（需用户提供可用的视频导出）
 
 ## 接手注意事项
 
-- 不要恢复旧 widget / 天气 / 日历 / 倒计时 / 粒子路线。
-- 不要重新引入网格吸附；当前要求是任意自由拖动。
-- 文件夹应保持手机桌面式大文件夹，而不是单个文件夹图标入口。
-- 文件夹里的图标应该能直接打开链接，也应该能拖动排序和拖到其他文件夹。
-- 链接尺寸应保持全局统一，不要给每个链接单独宽高。
-- 日期行农历只显示 `三月十八` 这类文本，不显示 `农历三月十八`。
+- 不要恢复旧 widget / 天气 / 日历 / 倒计时 / 粒子路线
+- 不要重新引入网格吸附
+- 文件夹保持手机桌面式大文件夹
+- 链接尺寸保持全局统一
+- 农历只显示 `三月十八`
+- CSP `script-src 'self'`：不要添加内联 `<script>` 到 HTML
+- 大文件媒体存 IndexedDB，不要在 Zustand 里放 base64
 
 ## 关键文件
 
-- `src/App.tsx` — 极简首页、自由拖动布局、链接文件夹、拖动分类与排序。
-- `src/modules/layout/freeLayout.ts` — 自由布局默认值和合并逻辑。
-- `src/modules/clock/useClock.ts` — 时间、公历、星期、农历日期。
-- `src/modules/settings/SettingsPanel.tsx` — 设置面板。
-- `src/modules/settings/SettingsNav.tsx` — 设置导航。
-- `src/stores/configStore.ts` — 配置加载、兼容合并、持久化。
-- `src/types/config.ts` — 总配置结构。
-- `src/types/layout.ts` — 布局配置结构。
-- `src/types/shortcut.ts` — 链接和分类结构。
+- `src/App.tsx` — 首页主界面、自由布局、文件夹渲染
+- `src/main.tsx` / `src/entries/newtab.tsx` — 入口，boot 序列
+- `src/boot.ts` — fastboot 背景色读取
+- `src/modules/layout/freeLayout.ts` — 自由布局
+- `src/modules/clock/useClock.ts` — 时间、公历、农历
+- `src/modules/search/SearchBar.tsx` — 搜索框 + 下拉
+- `src/modules/search/useSearch.ts` — 搜索逻辑 + 联想
+- `src/modules/settings/SettingsPanel.tsx` — 设置面板
+- `src/stores/configStore.ts` — 配置加载、兼容合并、持久化
+- `src/services/mediaStore.ts` — 媒体 Blob 存储（IndexedDB）
+- `src/types/config.ts` — 总配置结构
+- `src/types/search.ts` — 搜索引擎类型 + suggest URL 映射
+- `src/types/shortcut.ts` — 链接和分类结构
+- `extension/manifest.json` — 扩展清单
