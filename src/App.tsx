@@ -492,7 +492,6 @@ function FreeBlock({ id, item, editMode, containerRef, onMoveEnd, children }: Fr
 }
 
 export default function App() {
-  const loaded = useConfigStore((s) => s.loaded);
   const load = useConfigStore((s) => s.load);
   const save = useConfigStore((s) => s.save);
   const updateConfig = useConfigStore((s) => s.updateConfig);
@@ -864,14 +863,6 @@ export default function App() {
     },
     [updateConfig]
   );
-
-  if (!loaded) {
-    return (
-      <div className="flex h-full w-full items-center justify-center bg-zinc-950 text-white">
-        <p className="text-sm text-white/[0.45]">Loading</p>
-      </div>
-    );
-  }
 
   return (
     <div ref={pageRef} className="relative h-full w-full overflow-hidden text-white">
