@@ -10,6 +10,7 @@ import { blobUrlFromStore, mediaStore, persistMediaToStorage, restoreMediaFromSt
 const STORAGE_KEY = 'app-config';
 const MIN_FOLDER_PREVIEW_SIZE = 144;
 const FALLBACK_CATEGORY_COLORS = ['#64748b', '#b45389', '#b45353', '#538b65', '#53808b', '#475569', '#7c6bb5', '#b58b53'];
+const LEGACY_CATEGORY_COLORS = new Set(['#4f46e5', '#db2777', '#dc2626', '#16a34a', '#0891b2', '#7c3aed', '#ea580c']);
 
 function matchSuggestUrl(templateUrl: string): string | undefined {
   try {
@@ -53,13 +54,17 @@ function normalizeShortcutCategories(
   categories: ShortcutCategory[],
   defaultCategories: ShortcutCategory[]
 ): ShortcutCategory[] {
-  return categories.map((category, index) => ({
-    ...category,
-    backgroundColor:
-      category.backgroundColor
-      ?? defaultCategories.find((item) => item.id === category.id)?.backgroundColor
-      ?? FALLBACK_CATEGORY_COLORS[index % FALLBACK_CATEGORY_COLORS.length],
-  }));
+  return categories.map((category, index) => {
+    // Migrate old vivid defaults to new muted palette
+    const needsMigration = category.backgroundColor && LEGACY_CATEGORY_COLORS.has(category.backgroundColor);
+    const resolvedColor = needsMigration
+      ? (defaultCategories.find((item) => item.id === category.id)?.backgroundColor
+        ?? FALLBACK_CATEGORY_COLORS[index % FALLBACK_CATEGORY_COLORS.length])
+      : (category.backgroundColor
+        ?? defaultCategories.find((item) => item.id === category.id)?.backgroundColor
+        ?? FALLBACK_CATEGORY_COLORS[index % FALLBACK_CATEGORY_COLORS.length]);
+    return { ...category, backgroundColor: resolvedColor };
+  });
 }
 
 function mergeConfig(saved?: Partial<FullConfig>): FullConfig {
