@@ -3,10 +3,26 @@
 const imageStore: { current: string } = { current: '' };
 const videoStore: { current: string } = { current: '' };
 
+function persistOne(key: string, value: string) {
+  try {
+    if (value) {
+      localStorage.setItem(key, value);
+    } else {
+      localStorage.removeItem(key);
+    }
+  } catch { /* quota exceeded */ }
+}
+
 export const mediaStore = {
-  setImage(base64: string) { imageStore.current = base64; },
+  setImage(base64: string) {
+    imageStore.current = base64;
+    persistOne('startpage:media:image', base64);
+  },
   getImage(): string { return imageStore.current; },
-  setVideo(base64: string) { videoStore.current = base64; },
+  setVideo(base64: string) {
+    videoStore.current = base64;
+    persistOne('startpage:media:video', base64);
+  },
   getVideo(): string { return videoStore.current; },
 
   // For import/export: include media blobs alongside config JSON
