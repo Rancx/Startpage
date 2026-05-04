@@ -1,21 +1,37 @@
 import { LayoutConfig, DEFAULT_LAYOUT_CONFIG } from './layout';
 import { SearchEngine, DEFAULT_SEARCH_ENGINES } from './search';
 import { Shortcut, ShortcutCategory, DEFAULT_SHORTCUTS, DEFAULT_SHORTCUT_CATEGORIES } from './shortcut';
-import { WidgetInstance, DEFAULT_WIDGETS } from './widget';
-import { BackgroundConfig, ParticleConfig, DEFAULT_BACKGROUND, DEFAULT_PARTICLE } from './background';
+import { BackgroundConfig, DEFAULT_BACKGROUND } from './background';
 
 export interface ClockConfig {
   showSeconds: boolean;
   showDate: boolean;
   showWeekday: boolean;
+  showLunarDate: boolean;
   fontSize: number;
+  dateFontSize: number;
+  fontFamily: string;
+  fontWeight: number;
   color: string;
   hour24: boolean;
+  customFonts: FontOption[];
+}
+
+export interface FontOption {
+  id: string;
+  name: string;
+  family: string;
 }
 
 export const DEFAULT_CLOCK: ClockConfig = {
-  showSeconds: true, showDate: true, showWeekday: true,
-  fontSize: 72, color: '#ffffff', hour24: true,
+  showSeconds: true, showDate: true, showWeekday: true, showLunarDate: true,
+  fontSize: 82,
+  dateFontSize: 14,
+  fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  fontWeight: 300,
+  color: '#ffffff',
+  hour24: true,
+  customFonts: [],
 };
 
 export interface AppConfig {
@@ -23,11 +39,15 @@ export interface AppConfig {
   lowPerformanceMode: boolean;
   editMode: boolean;
   language: string;
+  searchHistory: string[];
+  showSearchButton: boolean;
 }
 
 export const DEFAULT_APP: AppConfig = {
   version: '1.0.0', lowPerformanceMode: false,
   editMode: false, language: 'zh-CN',
+  searchHistory: [],
+  showSearchButton: false,
 };
 
 export interface FullConfig {
@@ -40,9 +60,7 @@ export interface FullConfig {
   activeEngineId: string;
   shortcuts: Shortcut[];
   shortcutCategories: ShortcutCategory[];
-  widgets: WidgetInstance[];
   background: BackgroundConfig;
-  particle: ParticleConfig;
 }
 
 export function createDefaultConfig(): FullConfig {
@@ -56,8 +74,6 @@ export function createDefaultConfig(): FullConfig {
     activeEngineId: 'google',
     shortcuts: DEFAULT_SHORTCUTS,
     shortcutCategories: DEFAULT_SHORTCUT_CATEGORIES,
-    widgets: DEFAULT_WIDGETS,
     background: DEFAULT_BACKGROUND,
-    particle: DEFAULT_PARTICLE,
   };
 }
