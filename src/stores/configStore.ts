@@ -5,7 +5,7 @@ import { KNOWN_SUGGEST_URLS } from '../types/search';
 import type { Shortcut, ShortcutCategory } from '../types/shortcut';
 import { mergeFreeItems } from '../modules/layout/freeLayout';
 import { getStorage } from '../services/storage';
-import { blobUrlFromStore, mediaStore, persistMediaToStorage, restoreMediaFromStore } from '../services/mediaStore';
+import { blobUrlFromStore, mediaStore, restoreMediaFromStore } from '../services/mediaStore';
 
 const STORAGE_KEY = 'app-config';
 const MIN_FOLDER_PREVIEW_SIZE = 144;
@@ -165,7 +165,6 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
       toSave.background = { ...(toSave.background), videoUrl: '' };
     }
     await getStorage().set(STORAGE_KEY, toSave);
-    persistMediaToStorage();
   },
 
   updateConfig: (patch) => {
