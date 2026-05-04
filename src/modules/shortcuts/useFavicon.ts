@@ -20,9 +20,10 @@ function writeCache(hostname: string, value: string) {
   try { localStorage.setItem(STORAGE_KEY_PREFIX + hostname, value); } catch { /* quota exceeded */ }
 }
 
-function tryLoadImage(src: string): Promise<HTMLImageElement> {
+function tryLoadImage(src: string, crossOrigin?: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    if (crossOrigin) img.crossOrigin = crossOrigin;
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error('load failed'));
     img.src = src;
@@ -55,19 +56,31 @@ function buildSources(hostname: string): string[] {
 async function fetchFromSources(hostname: string): Promise<string> {
   const sources = buildSources(hostname);
 
-  // Race all sources — first success wins
-  const results = await Promise.allSettled(
-    sources.map((src) => tryLoadImage(src))
+  // Phase 1: try all sources with crossOrigin for base64 persistence
+  const corsResults = await Promise.allSettled(
+    sources.map((src) => tryLoadImage(src, 'anonymous'))
   );
 
-  // Pick the first successful load
-  for (const result of results) {
+  for (const result of corsResults) {
     if (result.status === 'fulfilled') {
       const base64 = await imageToBase64(result.value);
       if (base64) {
         writeCache(hostname, base64);
         return base64;
       }
+    }
+  }
+
+  // Phase 2: crossOrigin failed or canvas was tainted — try without, cache URL
+  const results = await Promise.allSettled(
+    sources.map((src) => tryLoadImage(src))
+  );
+
+  for (const result of results) {
+    if (result.status === 'fulfilled') {
+      const src = (result.value as HTMLImageElement).src;
+      writeCache(hostname, src);
+      return src;
     }
   }
 
