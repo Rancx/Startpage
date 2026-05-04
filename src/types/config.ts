@@ -42,6 +42,7 @@ export interface AppConfig {
   searchHistory: string[];
   showSearchButton: boolean;
   searchColor: string;
+  pageTitle: string;
 }
 
 export const DEFAULT_APP: AppConfig = {
@@ -50,6 +51,7 @@ export const DEFAULT_APP: AppConfig = {
   searchHistory: [],
   showSearchButton: false,
   searchColor: '#ffffff',
+  pageTitle: 'StartPage',
 };
 
 export interface FullConfig {

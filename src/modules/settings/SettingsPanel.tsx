@@ -537,6 +537,21 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                     </div>
                   </label>
                 </div>
+
+                <div className="border-t border-white/[0.06] pt-5">
+                  <h3 className={sectionTitleClass}>页面</h3>
+                  <div className="mt-3 space-y-3">
+                    <label className="block space-y-2 text-sm text-white/[0.62]">
+                      <span>标签页标题</span>
+                      <input
+                        value={config.app.pageTitle}
+                        onChange={(e) => updateConfig({ app: { ...config.app, pageTitle: e.target.value } })}
+                        placeholder="StartPage"
+                        className={inputClass}
+                      />
+                    </label>
+                  </div>
+                </div>
               </div>
             )}
 

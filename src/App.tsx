@@ -501,6 +501,7 @@ export default function App() {
   const shortcuts = useConfigStore((s) => s.config.shortcuts);
   const shortcutCategories = useConfigStore((s) => s.config.shortcutCategories);
   const clockConfig = useConfigStore((s) => s.config.clock);
+  const pageTitle = useConfigStore((s) => s.config.app.pageTitle);
   const { timeStr, dateStr, weekdayStr, lunarDateStr } = useClock();
   const [showSettings, setShowSettings] = useState(false);
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
@@ -520,6 +521,10 @@ export default function App() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    document.title = pageTitle || 'StartPage';
+  }, [pageTitle]);
 
   const visibleLinks = useMemo(
     () => sortShortcuts(shortcuts.filter((shortcut) => shortcut.visible !== false)),
