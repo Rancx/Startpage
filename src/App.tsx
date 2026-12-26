@@ -173,7 +173,7 @@ function LinkTile({
       <button
         type="button"
         onClick={openLink}
-        className="mx-auto flex h-full max-h-full aspect-square max-w-full touch-none items-center justify-center rounded-lg border border-white/10 bg-white/[0.07] text-white/80 shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:bg-white/[0.12] hover:text-white focus:outline-none focus:ring-2 focus:ring-white/[0.35]"
+        className="group mx-auto flex h-full w-full touch-none flex-col items-center justify-start gap-1.5 rounded-[20px] text-[#21344f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6fed]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white/50"
         title={shortcut.name}
         aria-label={shortcut.name}
         data-shortcut-drop-item="true"
@@ -181,18 +181,28 @@ function LinkTile({
         data-category-id={shortcut.categoryId ?? ''}
         {...pointerProps}
       >
-        <span className="flex h-full w-full items-center justify-center text-lg font-semibold text-white/75">
+        <span
+          aria-hidden="true"
+          className="flex aspect-square w-full items-center justify-center rounded-[22%] border border-white/80 bg-white/60 shadow-[0_10px_28px_rgba(42,65,105,0.14),0_1px_2px_rgba(42,65,105,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:bg-white/80 group-hover:shadow-[0_16px_34px_rgba(42,65,105,0.18),inset_0_1px_0_rgba(255,255,255,0.96)] group-active:translate-y-0 group-active:scale-95"
+        >
           {favicon ? (
             <img
               src={favicon}
               alt=""
               draggable={false}
-              className="h-[60%] max-h-14 w-[60%] max-w-14 rounded-sm object-contain"
+              className="h-[58%] max-h-14 w-[58%] max-w-14 object-contain drop-shadow-[0_2px_4px_rgba(31,51,83,0.12)]"
             />
           ) : (
-            <span className="text-3xl">{shortcut.name.slice(0, 1)}</span>
+            <span className="text-[1.65rem] font-semibold tracking-[-0.03em] text-[#344c6b]">
+              {shortcut.name.slice(0, 1)}
+            </span>
           )}
         </span>
+        {shortcut.showLabel !== false && (
+          <span className="w-max max-w-[120px] truncate whitespace-nowrap text-center text-[13px] font-medium leading-5 tracking-[0.005em] text-[#20334f] [text-shadow:0_1px_0_rgba(255,255,255,0.42)]">
+            {shortcut.name}
+          </span>
+        )}
       </button>
     );
   }
@@ -201,14 +211,14 @@ function LinkTile({
     <button
       type="button"
       onClick={openLink}
-      className="group flex h-full w-full min-w-0 touch-none items-center gap-3 rounded-lg border border-white/10 bg-white/[0.07] px-3 text-left text-white/75 backdrop-blur-md transition-colors hover:bg-white/[0.12] hover:text-white focus:outline-none focus:ring-2 focus:ring-white/[0.35]"
+      className="group flex h-full w-full min-w-0 touch-none items-center gap-3 rounded-[20px] border border-white/80 bg-white/60 px-3.5 text-left text-[#20334f] shadow-[0_10px_28px_rgba(42,65,105,0.12),0_1px_2px_rgba(42,65,105,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/80 hover:shadow-[0_14px_32px_rgba(42,65,105,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6fed]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white/50"
       title={shortcut.name}
       data-shortcut-drop-item="true"
       data-shortcut-id={shortcut.id}
       data-category-id={shortcut.categoryId ?? ''}
       {...pointerProps}
     >
-      <span className="flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-white/10 text-xs font-semibold text-white/[0.65]">
+      <span className="flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-white/70 text-xs font-semibold text-[#344c6b] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
         {cardIcon}
       </span>
       <span className="min-w-0 truncate text-sm">{shortcut.name}</span>
@@ -458,7 +468,7 @@ function FreeBlock({ id, item, editMode, containerRef, onMoveEnd, children }: Fr
 
   return (
     <section
-      className="absolute"
+      className={`absolute ${id === 'search' ? 'z-40' : ''}`}
       style={{
         left: `${activeItem.x}%`,
         top: `${activeItem.y}%`,
@@ -474,7 +484,7 @@ function FreeBlock({ id, item, editMode, containerRef, onMoveEnd, children }: Fr
           onPointerMove={moveDrag}
           onPointerUp={finishDrag}
           onPointerCancel={finishDrag}
-          className="absolute left-1/2 top-0 z-20 flex h-7 -translate-x-1/2 -translate-y-[calc(100%+8px)] items-center gap-1 rounded-lg border border-white/[0.15] bg-zinc-950/[0.85] px-2 text-xs text-white/[0.55] shadow-lg backdrop-blur-md transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/[0.35]"
+          className="absolute left-1/2 top-0 z-20 flex h-7 -translate-x-1/2 -translate-y-[calc(100%+8px)] items-center gap-1 whitespace-nowrap rounded-lg border border-white/[0.15] bg-zinc-950/[0.85] px-2 text-xs text-white/[0.55] shadow-lg backdrop-blur-md transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/[0.35]"
           title="拖动位置"
           aria-label="拖动位置"
         >
@@ -483,7 +493,9 @@ function FreeBlock({ id, item, editMode, containerRef, onMoveEnd, children }: Fr
         </button>
       )}
       <div
-        className={editMode ? 'rounded-lg outline outline-1 outline-dashed outline-white/[0.35] outline-offset-4' : undefined}
+        className={`h-full w-full ${
+          editMode ? 'rounded-lg outline outline-1 outline-dashed outline-white/[0.35] outline-offset-4' : ''
+        }`}
       >
         {children}
       </div>
@@ -876,20 +888,27 @@ export default function App() {
             style={{ fontFamily: clockConfig.fontFamily }}
           >
             <div
-              className="leading-none text-white"
+              className="leading-none"
               style={{
                 color: clockConfig.color,
                 fontSize: clockConfig.fontSize,
                 fontWeight: clockConfig.fontWeight,
-                letterSpacing: 0,
+                letterSpacing: '-0.035em',
+                textShadow: '0 1px 0 rgba(255, 255, 255, 0.32)',
               }}
             >
               {timeStr}
             </div>
             {(clockConfig.showDate || clockConfig.showWeekday || clockConfig.showLunarDate) && (
               <div
-                className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-white/[0.62]"
-                style={{ fontSize: clockConfig.dateFontSize }}
+                className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1"
+                style={{
+                  color: clockConfig.color,
+                  fontSize: clockConfig.dateFontSize,
+                  fontWeight: 500,
+                  letterSpacing: '0.01em',
+                  opacity: 0.68,
+                }}
               >
                 {clockConfig.showDate && <span>{dateStr}</span>}
                 {clockConfig.showWeekday && <span>{weekdayStr}</span>}
@@ -1011,7 +1030,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setShowSettings(true)}
-          className="fixed bottom-5 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.08] text-white/60 shadow-lg backdrop-blur-md transition-colors hover:bg-white/[0.14] hover:text-white focus:outline-none focus:ring-2 focus:ring-white/[0.35]"
+          className="fixed bottom-5 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-white/80 bg-white/[0.58] text-[#4d6280] shadow-[0_10px_30px_rgba(45,70,110,0.14),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/80 hover:text-[#1b2b45] hover:shadow-[0_14px_34px_rgba(45,70,110,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6fed]/50"
           title="设置"
           aria-label="打开设置"
         >

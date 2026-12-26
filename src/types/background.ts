@@ -12,7 +12,7 @@ export interface BackgroundConfig {
 }
 
 export const DEFAULT_BACKGROUND: BackgroundConfig = {
-  type: 'color', color: '#1a1a2e', imageUrl: '', videoUrl: '',
-  fillMode: 'cover', brightness: 0.7, blur: 0, maskOpacity: 0.3,
+  type: 'image', color: '#eaf2fb', imageUrl: '/wallpapers/dawn.webp', videoUrl: '',
+  fillMode: 'cover', brightness: 1, blur: 0, maskOpacity: 0,
   videoMuted: true, videoLoop: true,
 };

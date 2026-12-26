@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#d4e8ff"/>
+      <stop offset="0.38" stop-color="#e8f3ff"/>
+      <stop offset="0.68" stop-color="#fff6ed"/>
+      <stop offset="1" stop-color="#f9e3e9"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fffdf2" stop-opacity="0.98"/>
+      <stop offset="0.42" stop-color="#fff0c9" stop-opacity="0.74"/>
+      <stop offset="1" stop-color="#ffd4a6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ribbon-blue" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0" stop-color="#86bdf8" stop-opacity="0"/>
+      <stop offset="0.22" stop-color="#76b5f6" stop-opacity="0.58"/>
+      <stop offset="0.52" stop-color="#a6c9ff" stop-opacity="0.5"/>
+      <stop offset="0.78" stop-color="#b8bbff" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#d5bfff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ribbon-peach" x1="0" y1="0" x2="1" y2="0.2">
+      <stop offset="0" stop-color="#ffd1c9" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#ffc8bd" stop-opacity="0.48"/>
+      <stop offset="0.56" stop-color="#ffe0c4" stop-opacity="0.5"/>
+      <stop offset="0.82" stop-color="#ffd5bc" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#ffd0cf" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ribbon-violet" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#c9b9ff" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#bcb9ff" stop-opacity="0.38"/>
+      <stop offset="0.6" stop-color="#a9c6ff" stop-opacity="0.45"/>
+      <stop offset="0.85" stop-color="#c3e7ff" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#d4f4ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="base-wave" x1="0" y1="0" x2="1" y2="0.25">
+      <stop offset="0" stop-color="#bfd9ff" stop-opacity="0.18"/>
+      <stop offset="0.45" stop-color="#e4d9ff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffd6dc" stop-opacity="0.24"/>
+    </linearGradient>
+    <filter id="blur-xl" x="-30%" y="-70%" width="160%" height="240%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="82"/>
+    </filter>
+    <filter id="blur-wave" x="-20%" y="-80%" width="140%" height="260%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="50"/>
+    </filter>
+    <filter id="blur-ribbon" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+
+  <g filter="url(#blur-xl)">
+    <ellipse cx="230" cy="160" rx="640" ry="360" fill="#8bc8ff" opacity="0.62"/>
+    <ellipse cx="1700" cy="260" rx="510" ry="440" fill="url(#sun)"/>
+    <ellipse cx="1640" cy="80" rx="460" ry="300" fill="#c6d2ff" opacity="0.5"/>
+    <ellipse cx="130" cy="830" rx="480" ry="330" fill="#a6bbff" opacity="0.42"/>
+    <ellipse cx="1860" cy="960" rx="480" ry="340" fill="#ffbbd0" opacity="0.33"/>
+    <ellipse cx="1000" cy="360" rx="500" ry="240" fill="#fff8ea" opacity="0.55"/>
+  </g>
+
+  <g filter="url(#blur-wave)">
+    <path d="M-180 780 C 200 638 450 694 760 798 C 1050 896 1300 905 1570 760 C 1750 661 1880 673 2080 756 L2080 1200 L-180 1200 Z" fill="url(#base-wave)"/>
+    <path d="M-140 870 C 230 728 465 800 765 865 C 1070 932 1310 866 1540 830 C 1750 798 1880 850 2070 890 L2070 1200 L-140 1200 Z" fill="#afcaff" opacity="0.16"/>
+  </g>
+
+  <g filter="url(#blur-ribbon)" fill="none" stroke-linecap="round">
+    <path d="M-170 636 C 250 384 462 961 890 719 C 1210 536 1410 307 1688 349 C 1836 372 1915 449 2110 507" stroke="url(#ribbon-blue)" stroke-width="138"/>
+    <path d="M-120 739 C 260 675 507 1007 1017 767 C 1310 630 1641 461 2075 601" stroke="url(#ribbon-peach)" stroke-width="96"/>
+    <path d="M155 1109 C 420 904 715 947 1020 824 C 1320 702 1575 570 2015 695" stroke="url(#ribbon-violet)" stroke-width="66"/>
+    <path d="M-170 1044 C 260 872 612 1030 976 906 C 1260 810 1500 733 2020 845" stroke="url(#ribbon-blue)" stroke-width="40" opacity="0.6"/>
+  </g>
+
+</svg>

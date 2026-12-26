@@ -8,10 +8,14 @@ export const DEFAULT_LINK_CARD_SIZE = {
   width: DEFAULT_LAYOUT_CONFIG.linkCardWidth,
   height: DEFAULT_LAYOUT_CONFIG.linkCardHeight,
 };
+const LINK_ICON_LABEL_HEIGHT = 28;
 export const DEFAULT_LINK_ICON_SIZE = {
   width: DEFAULT_LAYOUT_CONFIG.linkIconSize,
-  height: DEFAULT_LAYOUT_CONFIG.linkIconSize,
+  height: DEFAULT_LAYOUT_CONFIG.linkIconSize + LINK_ICON_LABEL_HEIGHT,
 };
+const LINK_GRID_COLUMNS = 5;
+const LINK_GRID_COLUMN_STEP = 9;
+const LINK_GRID_ROW_STEP = 14;
 
 export function getShortcutLayoutId(shortcutId: string): `link:${string}` {
   return `link:${shortcutId}`;
@@ -26,22 +30,25 @@ export function getShortcutDisplaySize(
   displayMode: Shortcut['displayMode']
 ): Pick<FreeLayoutItem, 'width' | 'height'> {
   return displayMode === 'icon'
-    ? { width: layout.linkIconSize, height: layout.linkIconSize }
+    ? { width: layout.linkIconSize, height: layout.linkIconSize + LINK_ICON_LABEL_HEIGHT }
     : { width: layout.linkCardWidth, height: layout.linkCardHeight };
 }
 
 export function getDefaultLinkItem(
   index: number,
   layout: LayoutConfig,
-  displayMode: Shortcut['displayMode'] = 'card'
+  displayMode: Shortcut['displayMode'] = 'card',
+  totalCount = index + 1
 ): FreeLayoutItem {
-  const col = index % 4;
-  const row = Math.floor(index / 4);
+  const row = Math.floor(index / LINK_GRID_COLUMNS);
+  const col = index % LINK_GRID_COLUMNS;
+  const columnsInRow = Math.min(LINK_GRID_COLUMNS, totalCount - row * LINK_GRID_COLUMNS);
+  const centeringOffset = (LINK_GRID_COLUMNS - columnsInRow) / 2;
   const size = getShortcutDisplaySize(layout, displayMode);
 
   return {
-    x: 32 + col * 12,
-    y: 66 + row * 9,
+    x: 32 + (col + centeringOffset) * LINK_GRID_COLUMN_STEP,
+    y: 56 + row * LINK_GRID_ROW_STEP,
     ...size,
   };
 }
@@ -73,11 +80,15 @@ export function getDefaultFreeItems(
     items[getCategoryLayoutId(category.id)] = getDefaultFolderItem(index, layout);
   });
 
-  shortcuts
-    .filter((shortcut) => !shortcut.categoryId)
-    .forEach((shortcut, index) => {
-      items[getShortcutLayoutId(shortcut.id)] = getDefaultLinkItem(index, layout, shortcut.displayMode);
-    });
+  const ungroupedShortcuts = shortcuts.filter((shortcut) => !shortcut.categoryId);
+  ungroupedShortcuts.forEach((shortcut, index) => {
+    items[getShortcutLayoutId(shortcut.id)] = getDefaultLinkItem(
+      index,
+      layout,
+      shortcut.displayMode,
+      ungroupedShortcuts.length
+    );
+  });
 
   return items as Record<LayoutItemId, FreeLayoutItem>;
 }

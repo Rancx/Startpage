@@ -44,13 +44,13 @@ export const DEFAULT_LAYOUT_CONFIG: LayoutConfig = {
   gridVisible: false,
   pageMargin: 16,
   topPadding: 40,
-  linkIconSize: 72,
+  linkIconSize: 64,
   linkCardWidth: 190,
   linkCardHeight: 64,
   folderSize: 176,
   showFolderLabels: false,
   freeItems: {
-    time: { x: 50, y: 29, width: 720, height: 150 },
-    search: { x: 50, y: 48, width: 720, height: 96 },
+    time: { x: 50, y: 25, width: 720, height: 150 },
+    search: { x: 50, y: 41, width: 720, height: 96 },
   },
 };

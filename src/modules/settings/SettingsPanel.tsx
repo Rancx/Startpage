@@ -80,7 +80,7 @@ function makeShortcut(sortOrder: number): Shortcut {
     icon: '',
     categoryId: 'web',
     openMode: 'new-tab',
-    displayMode: 'card',
+    displayMode: 'icon',
     showLabel: true,
     sortOrder,
     gridX: 0,
@@ -560,8 +560,8 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                 <div className="space-y-3 rounded-lg border border-white/10 bg-white/[0.05] px-4 py-3">
                   <label className="flex items-center justify-between gap-3">
                     <div className="space-y-0.5">
-                      <span className="text-sm text-white/80">搜索框颜色</span>
-                      <span className="block text-xs text-white/[0.35]">控制搜索框和下拉菜单的毛玻璃色调</span>
+                      <span className="text-sm text-white/80">搜索框文字颜色</span>
+                      <span className="block text-xs text-white/[0.35]">控制搜索文字、图标与下拉内容的色调</span>
                     </div>
                     <input
                       type="color"
@@ -807,10 +807,11 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                         <label className="space-y-1 text-xs text-white/[0.42]">
                           <span>分类</span>
                           <select
-                            value={shortcut.categoryId ?? sortedCategories[0]?.id ?? ''}
-                            onChange={(e) => updateShortcut(shortcut.id, { categoryId: e.target.value })}
+                            value={shortcut.categoryId ?? ''}
+                            onChange={(e) => updateShortcut(shortcut.id, { categoryId: e.target.value || undefined })}
                             className={inputClass}
                           >
+                            <option value="">未分组（直接显示在首页）</option>
                             {sortedCategories.map((category) => (
                               <option key={category.id} value={category.id}>
                                 {category.icon ? `${category.icon} ` : ''}{category.name}

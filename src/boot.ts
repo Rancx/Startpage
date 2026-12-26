@@ -11,7 +11,7 @@ function readFastBootBg(): string {
       if (bg?.color) return bg.color;
     }
   } catch { /* ignore */ }
-  return '#1a1a2e';
+  return '#eaf2fb';
 }
 
 export function getBootBg(): string {

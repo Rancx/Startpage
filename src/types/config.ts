@@ -25,11 +25,11 @@ export interface FontOption {
 
 export const DEFAULT_CLOCK: ClockConfig = {
   showSeconds: true, showDate: true, showWeekday: true, showLunarDate: true,
-  fontSize: 82,
-  dateFontSize: 14,
-  fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-  fontWeight: 300,
-  color: '#ffffff',
+  fontSize: 88,
+  dateFontSize: 15,
+  fontFamily: '"SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif',
+  fontWeight: 600,
+  color: '#1c2d49',
   hour24: true,
   customFonts: [],
 };
@@ -50,7 +50,7 @@ export const DEFAULT_APP: AppConfig = {
   editMode: false, language: 'zh-CN',
   searchHistory: [],
   showSearchButton: false,
-  searchColor: '#ffffff',
+  searchColor: '#1c2d49',
   pageTitle: 'StartPage',
 };
 

@@ -40,21 +40,57 @@ export const DEFAULT_SHORTCUT_CATEGORIES: ShortcutCategory[] = [
 
 export const DEFAULT_SHORTCUTS: Shortcut[] = [
   {
-    id: 's1', name: 'GitHub', url: 'https://github.com', icon: '',
-    categoryId: 'dev', openMode: 'new-tab', displayMode: 'card', showLabel: true,
+    id: 'google', name: 'Google', url: 'https://www.google.com/', icon: '/brand-icons/google.svg',
+    openMode: 'new-tab', displayMode: 'icon', showLabel: true,
     sortOrder: 0,
-    gridX: 1, gridY: 12, gridW: 3, gridH: 3, locked: false, visible: true,
+    gridX: 0, gridY: 0, gridW: 3, gridH: 3, locked: false, visible: true,
   },
   {
-    id: 's2', name: 'YouTube', url: 'https://youtube.com', icon: '',
-    categoryId: 'video', openMode: 'new-tab', displayMode: 'card', showLabel: true,
+    id: 'gemini', name: 'Gemini', url: 'https://gemini.google.com/', icon: '/brand-icons/gemini.svg',
+    openMode: 'new-tab', displayMode: 'icon', showLabel: true,
     sortOrder: 1,
-    gridX: 5, gridY: 12, gridW: 3, gridH: 3, locked: false, visible: true,
+    gridX: 0, gridY: 0, gridW: 3, gridH: 3, locked: false, visible: true,
   },
   {
-    id: 's3', name: 'Gmail', url: 'https://mail.google.com', icon: '',
-    categoryId: 'web', openMode: 'new-tab', displayMode: 'card', showLabel: true,
+    id: 'chatgpt', name: 'ChatGPT', url: 'https://chatgpt.com/', icon: '/brand-icons/chatgpt.svg',
+    openMode: 'new-tab', displayMode: 'icon', showLabel: true,
     sortOrder: 2,
-    gridX: 9, gridY: 12, gridW: 3, gridH: 3, locked: false, visible: true,
+    gridX: 0, gridY: 0, gridW: 3, gridH: 3, locked: false, visible: true,
+  },
+  {
+    id: 'claude', name: 'Claude', url: 'https://claude.ai/', icon: '/brand-icons/claude.svg',
+    openMode: 'new-tab', displayMode: 'icon', showLabel: true,
+    sortOrder: 3,
+    gridX: 0, gridY: 0, gridW: 3, gridH: 3, locked: false, visible: true,
+  },
+  {
+    id: 'github', name: 'GitHub', url: 'https://github.com/', icon: '/brand-icons/github.svg',
+    openMode: 'new-tab', displayMode: 'icon', showLabel: true,
+    sortOrder: 4,
+    gridX: 0, gridY: 0, gridW: 3, gridH: 3, locked: false, visible: true,
+  },
+  {
+    id: 'gmail', name: 'Gmail', url: 'https://mail.google.com/', icon: '/brand-icons/gmail.svg',
+    openMode: 'new-tab', displayMode: 'icon', showLabel: true,
+    sortOrder: 5,
+    gridX: 0, gridY: 0, gridW: 3, gridH: 3, locked: false, visible: true,
+  },
+  {
+    id: 'qq-mail', name: 'QQ邮箱', url: 'https://mail.qq.com/', icon: '/brand-icons/qq-mail.svg',
+    openMode: 'new-tab', displayMode: 'icon', showLabel: true,
+    sortOrder: 6,
+    gridX: 0, gridY: 0, gridW: 3, gridH: 3, locked: false, visible: true,
+  },
+  {
+    id: 'netease-mail', name: '网易邮箱', url: 'https://mail.163.com/', icon: '/brand-icons/netease-mail.svg',
+    openMode: 'new-tab', displayMode: 'icon', showLabel: true,
+    sortOrder: 7,
+    gridX: 0, gridY: 0, gridW: 3, gridH: 3, locked: false, visible: true,
+  },
+  {
+    id: 'google-translate', name: 'Google 翻译', url: 'https://translate.google.com/', icon: '/brand-icons/google-translate.svg',
+    openMode: 'new-tab', displayMode: 'icon', showLabel: true,
+    sortOrder: 8,
+    gridX: 0, gridY: 0, gridW: 3, gridH: 3, locked: false, visible: true,
   },
 ];

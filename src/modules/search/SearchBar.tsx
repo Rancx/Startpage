@@ -49,7 +49,7 @@ export const SearchBar: React.FC = () => {
       el.id = styleId;
       document.head.appendChild(el);
     }
-    el.textContent = `.search-placeholder::placeholder { color: ${rgba(searchColor, 0.25)}; }`;
+    el.textContent = `.search-placeholder::placeholder { color: ${rgba(searchColor, 0.45)}; }`;
     return () => {
       const el = document.getElementById(styleId);
       if (el) el.remove();
@@ -153,23 +153,14 @@ export const SearchBar: React.FC = () => {
   return (
     <div ref={containerRef} className="w-full h-full flex flex-col items-center justify-center">
       <div className="relative w-full">
-        <div
-          className="flex items-center w-full px-4 rounded-lg"
-          style={{
-            backgroundColor: rgba(searchColor, 0.08),
-            border: `1px solid ${rgba(searchColor, 0.1)}`,
-            backdropFilter: 'blur(12px)',
-          }}
-        >
-          <span
-            className="mr-3 flex h-6 w-6 items-center justify-center rounded-md text-xs font-semibold"
-            style={{
-              backgroundColor: rgba(searchColor, 0.1),
-              color: rgba(searchColor, 0.6),
-            }}
-          >
-            {activeEngine?.icon || <Search size={14} />}
-          </span>
+        <div className="flex h-14 w-full items-center rounded-full border border-white/80 bg-white/[0.68] px-5 shadow-[0_18px_45px_rgba(45,70,110,0.14),0_2px_8px_rgba(45,70,110,0.06),inset_0_1px_0_rgba(255,255,255,0.92)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-200 focus-within:bg-white/[0.82] focus-within:shadow-[0_20px_50px_rgba(45,70,110,0.18),0_0_0_4px_rgba(255,255,255,0.34),inset_0_1px_0_rgba(255,255,255,0.95)]">
+          <Search
+            size={20}
+            strokeWidth={2}
+            aria-hidden="true"
+            className="mr-3 flex-none"
+            style={{ color: rgba(searchColor, 0.62) }}
+          />
           <input
             value={query}
             onChange={(e) => {
@@ -178,47 +169,32 @@ export const SearchBar: React.FC = () => {
             }}
             onKeyDown={handleKeyDown}
             onFocus={handleFocus}
-            placeholder="输入关键词搜索..."
-            className="flex-1 bg-transparent border-none outline-none text-base py-2.5 search-placeholder"
+            placeholder={`搜索 ${activeEngine?.name || ''}，或输入关键词…`}
+            aria-label="搜索关键词"
+            className="search-placeholder h-full min-w-0 flex-1 border-none bg-transparent px-0 text-[17px] leading-6 outline-none"
             style={{
               color: searchColor,
+              caretColor: '#2f6fed',
             }}
           />
           {query && (
             <button
               type="button"
               onClick={() => { setQuery(''); setShowDropdown(false); }}
-              className="mr-1 flex h-6 w-6 items-center justify-center rounded-full transition-colors"
+              aria-label="清空搜索内容"
+              className="mr-1 flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-[#1c2d49]/[0.07] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6fed]/45"
               style={{
-                color: rgba(searchColor, 0.3),
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.backgroundColor = rgba(searchColor, 0.1);
-                (e.currentTarget as HTMLElement).style.color = rgba(searchColor, 0.6);
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent';
-                (e.currentTarget as HTMLElement).style.color = rgba(searchColor, 0.3);
+                color: rgba(searchColor, 0.45),
               }}
             >
-              <X size={14} />
+              <X size={16} />
             </button>
           )}
           {showSearchButton && (
             <button
               type="button"
               onClick={() => search()}
-              className="ml-2 px-4 py-1.5 rounded-lg text-sm transition-colors"
-              style={{
-                backgroundColor: rgba(searchColor, 0.1),
-                color: rgba(searchColor, 0.6),
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.backgroundColor = rgba(searchColor, 0.2);
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.backgroundColor = rgba(searchColor, 0.1);
-              }}
+              className="ml-2 h-9 rounded-full bg-[#2f6fed] px-4 text-sm font-medium text-white shadow-[0_4px_12px_rgba(47,111,237,0.28)] transition-colors hover:bg-[#255fd4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6fed]/40 focus-visible:ring-offset-2"
             >
               搜索
             </button>
@@ -227,29 +203,24 @@ export const SearchBar: React.FC = () => {
 
         {showDropdownContent && (
           <div
-            className="absolute left-0 right-0 z-40 mt-1 overflow-hidden rounded-lg shadow-2xl"
-            style={{
-              backgroundColor: rgba(searchColor, 0.08),
-              border: `1px solid ${rgba(searchColor, 0.1)}`,
-              backdropFilter: 'blur(12px)',
-            }}
+            className="absolute left-0 right-0 z-40 mt-2 overflow-hidden rounded-[22px] border border-white/80 bg-white/[0.88] p-1.5 shadow-[0_24px_60px_rgba(39,58,92,0.18),0_2px_8px_rgba(39,58,92,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150"
           >
             {!query.trim() && hasHistory && (
               <div>
                 <div className="flex items-center justify-between px-4 pt-3 pb-1">
-                  <span className="text-xs" style={{ color: rgba(searchColor, 0.4) }}>最近搜索</span>
+                  <span className="px-1 text-xs font-medium" style={{ color: rgba(searchColor, 0.52) }}>最近搜索</span>
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); clearSearchHistory(); }}
-                    className="flex items-center gap-1 rounded px-2 py-0.5 text-xs transition-colors"
-                    style={{ color: rgba(searchColor, 0.35) }}
+                    className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs transition-colors"
+                    style={{ color: rgba(searchColor, 0.5) }}
                     onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.backgroundColor = rgba(searchColor, 0.1);
-                      (e.currentTarget as HTMLElement).style.color = rgba(searchColor, 0.6);
+                      (e.currentTarget as HTMLElement).style.backgroundColor = rgba(searchColor, 0.07);
+                      (e.currentTarget as HTMLElement).style.color = rgba(searchColor, 0.75);
                     }}
                     onMouseLeave={(e) => {
                       (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent';
-                      (e.currentTarget as HTMLElement).style.color = rgba(searchColor, 0.35);
+                      (e.currentTarget as HTMLElement).style.color = rgba(searchColor, 0.5);
                     }}
                   >
                     <Trash2 size={12} />
@@ -266,13 +237,13 @@ export const SearchBar: React.FC = () => {
                       onMouseMove={() => setActiveIndex(idx)}
                       onMouseLeave={() => setActiveIndex(-1)}
                       onClick={() => handleSelect(item)}
-                      className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm transition-colors"
+                      className="flex w-full items-center gap-3 rounded-2xl px-4 py-2 text-left text-sm transition-colors"
                       style={{
-                        backgroundColor: activeIndex === idx ? rgba(searchColor, 0.14) : 'transparent',
-                        color: activeIndex === idx ? searchColor : rgba(searchColor, 0.7),
+                        backgroundColor: activeIndex === idx ? 'rgba(47, 111, 237, 0.1)' : 'transparent',
+                        color: activeIndex === idx ? searchColor : rgba(searchColor, 0.74),
                       }}
                     >
-                      <Clock size={14} style={{ color: activeIndex === idx ? rgba(searchColor, 0.6) : rgba(searchColor, 0.3) }} className="shrink-0" />
+                      <Clock size={14} style={{ color: activeIndex === idx ? '#2f6fed' : rgba(searchColor, 0.42) }} className="shrink-0" />
                       <span className="truncate">{item}</span>
                     </button>
                   );
@@ -283,7 +254,7 @@ export const SearchBar: React.FC = () => {
             {hasSuggestions && (
               <div>
                 <div className="px-4 pt-3 pb-1">
-                  <span className="text-xs" style={{ color: rgba(searchColor, 0.4) }}>搜索建议</span>
+                  <span className="px-1 text-xs font-medium" style={{ color: rgba(searchColor, 0.52) }}>搜索建议</span>
                 </div>
                 {suggestions.map((item, i) => {
                   const historyCount = (!query.trim() && hasHistory) ? recentSearches.length : 0;
@@ -296,13 +267,13 @@ export const SearchBar: React.FC = () => {
                       onMouseMove={() => setActiveIndex(idx)}
                       onMouseLeave={() => setActiveIndex(-1)}
                       onClick={() => handleSelect(item)}
-                      className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm transition-colors"
+                      className="flex w-full items-center gap-3 rounded-2xl px-4 py-2 text-left text-sm transition-colors"
                       style={{
-                        backgroundColor: activeIndex === idx ? rgba(searchColor, 0.14) : 'transparent',
-                        color: activeIndex === idx ? searchColor : rgba(searchColor, 0.7),
+                        backgroundColor: activeIndex === idx ? 'rgba(47, 111, 237, 0.1)' : 'transparent',
+                        color: activeIndex === idx ? searchColor : rgba(searchColor, 0.74),
                       }}
                     >
-                      <Search size={14} style={{ color: activeIndex === idx ? rgba(searchColor, 0.6) : rgba(searchColor, 0.3) }} className="shrink-0" />
+                      <Search size={14} style={{ color: activeIndex === idx ? '#2f6fed' : rgba(searchColor, 0.42) }} className="shrink-0" />
                       <span className="truncate">{item}</span>
                     </button>
                   );
