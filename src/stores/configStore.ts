@@ -4,6 +4,7 @@ import type { SearchEngine } from '../types/search';
 import { KNOWN_SUGGEST_URLS } from '../types/search';
 import type { Shortcut, ShortcutCategory } from '../types/shortcut';
 import { mergeFreeItems } from '../modules/layout/freeLayout';
+import { createShortcutFromInput, createShortcutId, type NewShortcutInput, type NewShortcutResult } from '../modules/shortcuts/newShortcut';
 import { getStorage } from '../services/storage';
 import { mediaStore } from '../services/mediaStore';
 
@@ -120,6 +121,7 @@ interface ConfigState {
   exportConfig: () => Promise<string>;
   addSearchHistory: (query: string) => void;
   clearSearchHistory: () => void;
+  addShortcut: (input: NewShortcutInput) => NewShortcutResult;
 }
 
 let autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -227,5 +229,19 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
       config: { ...state.config, app: { ...state.config.app, searchHistory: [] } },
     }));
     void get().save();
+  },
+
+  addShortcut: (input) => {
+    const config = get().config;
+    const nextSortOrder = config.shortcuts.reduce((highest, shortcut) => Math.max(highest, shortcut.sortOrder), -1) + 1;
+    const result = createShortcutFromInput(input, {
+      id: createShortcutId(),
+      sortOrder: nextSortOrder,
+      existing: config.shortcuts,
+    });
+    if (!result.ok) return result;
+
+    get().updateConfig({ shortcuts: [...config.shortcuts, result.shortcut] });
+    return result;
   },
 }));

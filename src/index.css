@@ -4,6 +4,118 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body, #root { width: 100%; height: 100%; overflow: hidden; }
 
+:root {
+  --sp-ink: #20334f;
+  --sp-ink-strong: #1c2d49;
+  --sp-ink-soft: #344c6b;
+  --sp-glass-tile: rgba(255, 255, 255, 0.6);
+  --sp-glass-tile-hover: rgba(255, 255, 255, 0.8);
+  --sp-glass-card: rgba(255, 255, 255, 0.6);
+  --sp-glass-card-hover: rgba(255, 255, 255, 0.8);
+  --sp-glass-panel: rgba(255, 255, 255, 0.68);
+  --sp-glass-panel-focus: rgba(255, 255, 255, 0.82);
+  --sp-glass-menu: rgba(255, 255, 255, 0.88);
+  --sp-glass-switch: rgba(255, 255, 255, 0.3);
+  --sp-glass-switch-active: rgba(255, 255, 255, 0.88);
+  --sp-glass-switch-hover: rgba(255, 255, 255, 0.45);
+  --sp-glass-border: rgba(255, 255, 255, 0.8);
+  --sp-glass-border-soft: rgba(255, 255, 255, 0.6);
+  --sp-glass-chip: rgba(255, 255, 255, 0.7);
+  --sp-switch-text: rgba(36, 56, 88, 0.62);
+  --sp-switch-text-hover: rgba(36, 56, 88, 0.9);
+  --sp-switch-letter-bg: rgba(255, 255, 255, 0.55);
+  --sp-switch-letter-text: rgba(52, 76, 107, 0.75);
+  --sp-clear-hover: rgba(28, 45, 73, 0.07);
+  --sp-selection-bg: rgba(47, 111, 237, 0.1);
+  --sp-selection-icon: #2f6fed;
+  --sp-caret: #2f6fed;
+  --sp-label-shadow: 0 1px 0 rgba(255, 255, 255, 0.42);
+  --sp-shadow-tile: 0 10px 28px rgba(42, 65, 105, 0.14), 0 1px 2px rgba(42, 65, 105, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --sp-shadow-tile-hover: 0 16px 34px rgba(42, 65, 105, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --sp-shadow-card: 0 10px 28px rgba(42, 65, 105, 0.12), 0 1px 2px rgba(42, 65, 105, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --sp-shadow-card-hover: 0 14px 32px rgba(42, 65, 105, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --sp-shadow-control: 0 10px 30px rgba(45, 70, 110, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --sp-shadow-control-hover: 0 14px 34px rgba(45, 70, 110, 0.18);
+  --sp-shadow-chip: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --sp-shadow-search: 0 18px 45px rgba(45, 70, 110, 0.14), 0 2px 8px rgba(45, 70, 110, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --sp-shadow-search-focus: 0 20px 50px rgba(45, 70, 110, 0.18), 0 0 0 4px rgba(255, 255, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --sp-shadow-menu: 0 24px 60px rgba(39, 58, 92, 0.18), 0 2px 8px rgba(39, 58, 92, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --sp-shadow-switch: 0 4px 16px rgba(45, 70, 110, 0.06);
+  --sp-shadow-switch-active: 0 2px 8px rgba(42, 65, 105, 0.12);
+  --sp-glyph-shadow: drop-shadow(0 2px 4px rgba(31, 51, 83, 0.12));
+}
+
+[data-surface-theme='light'][data-surface-backdrop='solid'] {
+  --sp-glass-tile: rgba(228, 237, 249, 0.7);
+  --sp-glass-tile-hover: rgba(244, 248, 254, 0.88);
+  --sp-glass-card: rgba(230, 238, 249, 0.72);
+  --sp-glass-card-hover: rgba(244, 248, 254, 0.88);
+  --sp-glass-panel: rgba(231, 239, 250, 0.78);
+  --sp-glass-panel-focus: rgba(245, 249, 254, 0.92);
+  --sp-glass-menu: rgba(245, 248, 253, 0.96);
+  --sp-glass-switch: rgba(225, 235, 248, 0.62);
+  --sp-glass-switch-active: rgba(251, 253, 255, 0.94);
+  --sp-glass-switch-hover: rgba(255, 255, 255, 0.55);
+  --sp-glass-border: rgba(106, 136, 177, 0.26);
+  --sp-glass-border-soft: rgba(106, 136, 177, 0.2);
+  --sp-glass-chip: rgba(255, 255, 255, 0.68);
+  --sp-switch-text: rgba(36, 56, 88, 0.7);
+  --sp-switch-text-hover: #1c2d49;
+  --sp-switch-letter-bg: rgba(255, 255, 255, 0.72);
+  --sp-switch-letter-text: rgba(52, 76, 107, 0.82);
+  --sp-shadow-tile: 0 10px 26px rgba(42, 65, 105, 0.13), 0 1px 2px rgba(42, 65, 105, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --sp-shadow-tile-hover: 0 16px 34px rgba(42, 65, 105, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --sp-shadow-card: 0 10px 28px rgba(42, 65, 105, 0.12), 0 1px 2px rgba(42, 65, 105, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  --sp-shadow-control: 0 10px 30px rgba(45, 70, 110, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --sp-shadow-search: 0 18px 44px rgba(45, 70, 110, 0.16), 0 2px 8px rgba(45, 70, 110, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --sp-shadow-menu: 0 24px 56px rgba(39, 58, 92, 0.2), 0 2px 8px rgba(39, 58, 92, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+[data-surface-theme='dark'] {
+  --sp-ink: #f4f7ff;
+  --sp-ink-strong: #f8faff;
+  --sp-ink-soft: rgba(235, 242, 255, 0.8);
+  --sp-glass-tile: rgba(44, 52, 72, 0.6);
+  --sp-glass-tile-hover: rgba(65, 76, 102, 0.74);
+  --sp-glass-card: rgba(38, 45, 64, 0.64);
+  --sp-glass-card-hover: rgba(58, 69, 95, 0.76);
+  --sp-glass-panel: rgba(28, 35, 52, 0.7);
+  --sp-glass-panel-focus: rgba(36, 45, 66, 0.84);
+  --sp-glass-menu: rgba(27, 34, 50, 0.94);
+  --sp-glass-switch: rgba(24, 31, 47, 0.62);
+  --sp-glass-switch-active: rgba(255, 255, 255, 0.17);
+  --sp-glass-switch-hover: rgba(255, 255, 255, 0.09);
+  --sp-glass-border: rgba(255, 255, 255, 0.17);
+  --sp-glass-border-soft: rgba(255, 255, 255, 0.11);
+  --sp-glass-chip: rgba(255, 255, 255, 0.1);
+  --sp-switch-text: rgba(235, 242, 255, 0.64);
+  --sp-switch-text-hover: rgba(246, 249, 255, 0.92);
+  --sp-switch-letter-bg: rgba(255, 255, 255, 0.12);
+  --sp-switch-letter-text: rgba(238, 244, 255, 0.8);
+  --sp-clear-hover: rgba(255, 255, 255, 0.08);
+  --sp-selection-bg: rgba(100, 153, 255, 0.2);
+  --sp-selection-icon: #8bb8ff;
+  --sp-caret: #8bb8ff;
+  --sp-label-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  --sp-shadow-tile: 0 12px 30px rgba(0, 0, 0, 0.32), 0 1px 2px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --sp-shadow-tile-hover: 0 18px 38px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --sp-shadow-card: 0 12px 30px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --sp-shadow-card-hover: 0 16px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  --sp-shadow-control: 0 10px 30px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  --sp-shadow-control-hover: 0 14px 34px rgba(0, 0, 0, 0.38);
+  --sp-shadow-chip: inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --sp-shadow-search: 0 20px 50px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --sp-shadow-search-focus: 0 24px 56px rgba(0, 0, 0, 0.42), 0 0 0 4px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  --sp-shadow-menu: 0 28px 64px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --sp-shadow-switch: 0 6px 18px rgba(0, 0, 0, 0.22);
+  --sp-shadow-switch-active: 0 2px 8px rgba(0, 0, 0, 0.24);
+  --sp-glyph-shadow: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22));
+}
+
+[data-surface-theme='dark'] .shortcut-glyph--ink {
+  filter: brightness(0) invert(1) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22));
+}
+
 select option {
   color: #e5e7eb;
   background-color: #18181b;

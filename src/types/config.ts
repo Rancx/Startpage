@@ -3,6 +3,8 @@ import { SearchEngine, DEFAULT_SEARCH_ENGINES } from './search';
 import { Shortcut, ShortcutCategory, DEFAULT_SHORTCUTS, DEFAULT_SHORTCUT_CATEGORIES } from './shortcut';
 import { BackgroundConfig, DEFAULT_BACKGROUND } from './background';
 
+export type ThemeMode = 'auto' | 'light' | 'dark';
+
 export interface ClockConfig {
   showSeconds: boolean;
   showDate: boolean;
@@ -43,6 +45,7 @@ export interface AppConfig {
   showSearchButton: boolean;
   searchColor: string;
   pageTitle: string;
+  themeMode: ThemeMode;
 }
 
 export const DEFAULT_APP: AppConfig = {
@@ -52,6 +55,7 @@ export const DEFAULT_APP: AppConfig = {
   showSearchButton: false,
   searchColor: '#1c2d49',
   pageTitle: 'StartPage',
+  themeMode: 'auto',
 };
 
 export interface FullConfig {

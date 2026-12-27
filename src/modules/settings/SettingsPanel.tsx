@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Download, Plus, Trash2, Upload, X } from 'lucide-react';
+import { Check, Download, Plus, Trash2, Upload, X } from 'lucide-react';
 import { SettingsNav } from './SettingsNav';
+import { QuickAddShortcut } from './QuickAddShortcut';
 import { useConfigStore } from '../../stores/configStore';
 import { getDefaultFreeItems, mergeFreeItems } from '../layout/freeLayout';
 import { mediaStore } from '../../services/mediaStore';
@@ -13,10 +14,13 @@ import type {
   Shortcut,
   ShortcutCategory,
   ShortcutDisplayMode,
+  ThemeMode,
 } from '../../types';
 
 interface Props {
   onClose: () => void;
+  initialSection?: string;
+  autoFocusQuickAdd?: boolean;
 }
 
 const inputClass =
@@ -72,26 +76,6 @@ function makeEngine(sortOrder: number): SearchEngine {
   };
 }
 
-function makeShortcut(sortOrder: number): Shortcut {
-  return {
-    id: nextId('link'),
-    name: '新链接',
-    url: 'https://',
-    icon: '',
-    categoryId: 'web',
-    openMode: 'new-tab',
-    displayMode: 'icon',
-    showLabel: true,
-    sortOrder,
-    gridX: 0,
-    gridY: 0,
-    gridW: 3,
-    gridH: 3,
-    locked: false,
-    visible: true,
-  };
-}
-
 function makeCategory(sortOrder: number): ShortcutCategory {
   return {
     id: nextId('category'),
@@ -110,8 +94,9 @@ function makeFont(name: string, family: string): FontOption {
   };
 }
 
-export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
-  const [activeNav, setActiveNav] = useState('general');
+export const SettingsPanel: React.FC<Props> = ({ onClose, initialSection = 'general', autoFocusQuickAdd = false }) => {
+  const [activeNav, setActiveNav] = useState(initialSection);
+  const [recentShortcutIds, setRecentShortcutIds] = useState<string[]>([]);
   const [fontName, setFontName] = useState('');
   const [fontFamily, setFontFamily] = useState('');
   const config = useConfigStore((s) => s.config);
@@ -149,6 +134,15 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
     () => [...config.shortcuts].sort((a, b) => a.sortOrder - b.sortOrder),
     [config.shortcuts]
   );
+  const orderedShortcuts = useMemo(() => {
+    const shortcutsById = new Map(sortedShortcuts.map((shortcut) => [shortcut.id, shortcut]));
+    const recentShortcuts = recentShortcutIds.flatMap((id) => {
+      const shortcut = shortcutsById.get(id);
+      return shortcut ? [shortcut] : [];
+    });
+    const recentIds = new Set(recentShortcuts.map((shortcut) => shortcut.id));
+    return [...recentShortcuts, ...sortedShortcuts.filter((shortcut) => !recentIds.has(shortcut.id))];
+  }, [recentShortcutIds, sortedShortcuts]);
   const freeItems = useMemo(
     () => mergeFreeItems(config.shortcuts, config.shortcutCategories, config.layout, config.layout.freeItems),
     [config.layout, config.shortcutCategories, config.shortcuts]
@@ -230,9 +224,9 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
     [updateConfig]
   );
 
-  const addShortcut = useCallback(() => {
-    updateConfig({ shortcuts: [...config.shortcuts, makeShortcut(config.shortcuts.length)] });
-  }, [config.shortcuts, updateConfig]);
+  const handleShortcutAdded = useCallback((shortcut: Shortcut) => {
+    setRecentShortcutIds((current) => [shortcut.id, ...current.filter((id) => id !== shortcut.id)]);
+  }, []);
 
   const removeShortcut = useCallback(
     (shortcutId: string) => {
@@ -698,71 +692,32 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className={sectionTitleClass}>链接管理</h3>
-                  <button
-                    type="button"
-                    onClick={addShortcut}
-                    className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.08] px-3 py-2 text-sm text-white/70 transition-colors hover:bg-white/[0.13] hover:text-white"
-                  >
-                    <Plus size={15} />
-                    添加
-                  </button>
+                  <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-white/45">
+                    共 {config.shortcuts.length} 个链接
+                  </span>
                 </div>
 
-                <div className={rowClass}>
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <h4 className="text-sm font-medium text-white/70">分类</h4>
-                    <button
-                      type="button"
-                      onClick={addCategory}
-                      className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.08] px-3 py-2 text-sm text-white/70 transition-colors hover:bg-white/[0.13] hover:text-white"
-                    >
-                      <Plus size={15} />
-                      添加分类
-                    </button>
-                  </div>
-                  <div className="space-y-2">
-                    {sortedCategories.map((category) => (
-                      <div key={category.id} className="grid gap-2 sm:grid-cols-[74px_minmax(0,1fr)_104px_auto]">
-                        <input
-                          value={category.icon}
-                          onChange={(e) => updateCategory(category.id, { icon: e.target.value })}
-                          placeholder="标识"
-                          className={smallInputClass}
-                        />
-                        <input
-                          value={category.name}
-                          onChange={(e) => updateCategory(category.id, { name: e.target.value })}
-                          className={inputClass}
-                        />
-                        <label className="flex h-10 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.06] px-2 text-xs text-white/[0.55]">
-                          <input
-                            type="color"
-                            value={category.backgroundColor ?? '#475569'}
-                            onChange={(e) => updateCategory(category.id, { backgroundColor: e.target.value })}
-                            className="h-6 w-7 flex-none rounded border-0 bg-transparent p-0"
-                            aria-label={`${category.name} 背景色`}
-                            title="背景色"
-                          />
-                          <span>底色</span>
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => removeCategory(category.id)}
-                          disabled={config.shortcutCategories.length <= 1}
-                          className="flex h-10 w-10 items-center justify-center rounded-lg text-white/40 transition-colors hover:bg-red-500/[0.15] hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-30"
-                          aria-label="删除分类"
-                          title="删除分类"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <QuickAddShortcut autoFocus={autoFocusQuickAdd} onAdded={handleShortcutAdded} />
 
                 <div className="space-y-3">
-                  {sortedShortcuts.map((shortcut) => (
-                    <div key={shortcut.id} className={rowClass}>
+                  {orderedShortcuts.map((shortcut) => {
+                    const isRecent = recentShortcutIds.includes(shortcut.id);
+                    return (
+                    <div
+                      key={shortcut.id}
+                      data-shortcut-editor={shortcut.id}
+                      className={rowClass}
+                      style={isRecent ? {
+                        borderColor: 'rgba(127, 169, 255, 0.32)',
+                        backgroundColor: 'rgba(91, 143, 255, 0.08)',
+                      } : undefined}
+                    >
+                      {isRecent && (
+                        <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-emerald-200/90">
+                          <Check size={13} aria-hidden="true" />
+                          刚刚添加，已直接显示在首页
+                        </div>
+                      )}
                       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_150px_150px]">
                         <label className="space-y-1 text-xs text-white/[0.42]">
                           <span>名称</span>
@@ -841,7 +796,60 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
                         </button>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
+                </div>
+
+                <div className={rowClass}>
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <h4 className="text-sm font-medium text-white/70">分类</h4>
+                    <button
+                      type="button"
+                      onClick={addCategory}
+                      className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.08] px-3 py-2 text-sm text-white/70 transition-colors hover:bg-white/[0.13] hover:text-white"
+                    >
+                      <Plus size={15} />
+                      添加分类
+                    </button>
+                  </div>
+                  <div className="space-y-2">
+                    {sortedCategories.map((category) => (
+                      <div key={category.id} className="grid gap-2 sm:grid-cols-[74px_minmax(0,1fr)_104px_auto]">
+                        <input
+                          value={category.icon}
+                          onChange={(e) => updateCategory(category.id, { icon: e.target.value })}
+                          placeholder="标识"
+                          className={smallInputClass}
+                        />
+                        <input
+                          value={category.name}
+                          onChange={(e) => updateCategory(category.id, { name: e.target.value })}
+                          className={inputClass}
+                        />
+                        <label className="flex h-10 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.06] px-2 text-xs text-white/[0.55]">
+                          <input
+                            type="color"
+                            value={category.backgroundColor ?? '#475569'}
+                            onChange={(e) => updateCategory(category.id, { backgroundColor: e.target.value })}
+                            className="h-6 w-7 flex-none rounded border-0 bg-transparent p-0"
+                            aria-label={`${category.name} 背景色`}
+                            title="背景色"
+                          />
+                          <span>底色</span>
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => removeCategory(category.id)}
+                          disabled={config.shortcutCategories.length <= 1}
+                          className="flex h-10 w-10 items-center justify-center rounded-lg text-white/40 transition-colors hover:bg-red-500/[0.15] hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-30"
+                          aria-label="删除分类"
+                          title="删除分类"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -1022,6 +1030,38 @@ export const SettingsPanel: React.FC<Props> = ({ onClose }) => {
             {activeNav === 'background' && (
               <div className="space-y-5">
                 <h3 className={sectionTitleClass}>背景设置</h3>
+
+                <div className={rowClass}>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <span className="text-sm text-white/80">界面外观</span>
+                      <span className="block text-xs text-white/[0.35]">
+                        自动按纯色背景明暗切换；图片或视频可手动指定浅色或深色界面
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 rounded-lg border border-white/10 bg-white/[0.04] p-0.5">
+                      {([
+                        ['auto', '自动'],
+                        ['light', '浅色'],
+                        ['dark', '深色'],
+                      ] as const satisfies readonly (readonly [ThemeMode, string])[]).map(([mode, label]) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          aria-pressed={(config.app.themeMode ?? 'auto') === mode}
+                          onClick={() => updateConfig({ app: { ...config.app, themeMode: mode } })}
+                          className={`rounded-md px-3 py-1.5 text-xs transition-colors ${
+                            (config.app.themeMode ?? 'auto') === mode
+                              ? 'bg-white/[0.14] text-white'
+                              : 'text-white/45 hover:bg-white/[0.07] hover:text-white/75'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
 
                 <div className={rowClass}>
                   <span className="mb-3 block text-sm font-medium text-white/70">背景类型</span>

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from 'react';
-import { GripHorizontal, Settings, X } from 'lucide-react';
+import { GripHorizontal, Plus, Settings, X } from 'lucide-react';
 import { BackgroundLayer } from './components/BackgroundLayer';
 import { useConfigStore } from './stores/configStore';
 import { SearchBar } from './modules/search/SearchBar';
 import { useClock } from './modules/clock/useClock';
 import { useFavicon } from './modules/shortcuts/useFavicon';
 import { SettingsPanel } from './modules/settings/SettingsPanel';
+import { ensureReadableInk, resolveSurfaceTheme } from './modules/theme/surfaceTheme';
 import { getRuntime } from './adapters/runtime';
 import {
   getCategoryLayoutId,
@@ -18,6 +19,13 @@ import {
 import type { FreeLayoutItem, Shortcut, ShortcutCategory } from './types';
 
 const SHORTCUT_DRAG_THRESHOLD = 8;
+const INK_BRAND_ICONS = new Set(['/brand-icons/chatgpt.svg', '/brand-icons/github.svg']);
+
+function needsLightBrandGlyph(icon: string) {
+  return INK_BRAND_ICONS.has(icon);
+}
+
+const floatingActionClass = 'flex h-11 w-11 items-center justify-center rounded-full border border-[var(--sp-glass-border)] bg-[var(--sp-glass-panel)] text-[var(--sp-ink-soft)] shadow-[var(--sp-shadow-control)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--sp-glass-panel-focus)] hover:text-[var(--sp-ink-strong)] hover:shadow-[var(--sp-shadow-control-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6ba2ff]';
 
 interface ShortcutDragHandlers {
   onPointerDown: (event: React.PointerEvent<HTMLButtonElement>, shortcut: Shortcut) => void;
@@ -144,8 +152,9 @@ function LinkTile({
   onShortcutClick?: (event: MouseEvent<HTMLButtonElement>, shortcut: Shortcut) => void;
 }) {
   const favicon = useFavicon(shortcut.url, shortcut.icon);
+  const glyphClass = needsLightBrandGlyph(shortcut.icon) ? 'shortcut-glyph--ink' : '';
   const cardIcon = favicon ? (
-    <img src={favicon} alt="" draggable={false} className="h-[32px] w-[32px] rounded-sm object-contain" />
+    <img src={favicon} alt="" draggable={false} className={`h-[32px] w-[32px] rounded-sm object-contain ${glyphClass}`} />
   ) : (
     shortcut.name.slice(0, 1)
   );
@@ -173,7 +182,7 @@ function LinkTile({
       <button
         type="button"
         onClick={openLink}
-        className="group mx-auto flex h-full w-full touch-none flex-col items-center justify-start gap-1.5 rounded-[20px] text-[#21344f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6fed]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white/50"
+        className="group mx-auto flex h-full w-full touch-none flex-col items-center justify-start gap-1.5 rounded-[20px] text-[var(--sp-ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6ba2ff] focus-visible:ring-offset-4 focus-visible:ring-offset-transparent"
         title={shortcut.name}
         aria-label={shortcut.name}
         data-shortcut-drop-item="true"
@@ -183,23 +192,23 @@ function LinkTile({
       >
         <span
           aria-hidden="true"
-          className="flex aspect-square w-full items-center justify-center rounded-[22%] border border-white/80 bg-white/60 shadow-[0_10px_28px_rgba(42,65,105,0.14),0_1px_2px_rgba(42,65,105,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:bg-white/80 group-hover:shadow-[0_16px_34px_rgba(42,65,105,0.18),inset_0_1px_0_rgba(255,255,255,0.96)] group-active:translate-y-0 group-active:scale-95"
+          className="flex aspect-square w-full items-center justify-center rounded-[22%] border border-[var(--sp-glass-border)] bg-[var(--sp-glass-tile)] shadow-[var(--sp-shadow-tile)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:bg-[var(--sp-glass-tile-hover)] group-hover:shadow-[var(--sp-shadow-tile-hover)] group-active:translate-y-0 group-active:scale-95"
         >
           {favicon ? (
             <img
               src={favicon}
               alt=""
               draggable={false}
-              className="h-[58%] max-h-14 w-[58%] max-w-14 object-contain drop-shadow-[0_2px_4px_rgba(31,51,83,0.12)]"
+              className={`h-[58%] max-h-14 w-[58%] max-w-14 object-contain [filter:var(--sp-glyph-shadow)] ${glyphClass}`}
             />
           ) : (
-            <span className="text-[1.65rem] font-semibold tracking-[-0.03em] text-[#344c6b]">
+            <span className="text-[1.65rem] font-semibold tracking-[-0.03em] text-[var(--sp-ink-soft)]">
               {shortcut.name.slice(0, 1)}
             </span>
           )}
         </span>
         {shortcut.showLabel !== false && (
-          <span className="w-max max-w-[120px] truncate whitespace-nowrap text-center text-[13px] font-medium leading-5 tracking-[0.005em] text-[#20334f] [text-shadow:0_1px_0_rgba(255,255,255,0.42)]">
+          <span className="w-max max-w-[120px] truncate whitespace-nowrap text-center text-[13px] font-medium leading-5 tracking-[0.005em] text-[var(--sp-ink)] [text-shadow:var(--sp-label-shadow)]">
             {shortcut.name}
           </span>
         )}
@@ -211,14 +220,14 @@ function LinkTile({
     <button
       type="button"
       onClick={openLink}
-      className="group flex h-full w-full min-w-0 touch-none items-center gap-3 rounded-[20px] border border-white/80 bg-white/60 px-3.5 text-left text-[#20334f] shadow-[0_10px_28px_rgba(42,65,105,0.12),0_1px_2px_rgba(42,65,105,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/80 hover:shadow-[0_14px_32px_rgba(42,65,105,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6fed]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white/50"
+      className="group flex h-full w-full min-w-0 touch-none items-center gap-3 rounded-[20px] border border-[var(--sp-glass-border)] bg-[var(--sp-glass-card)] px-3.5 text-left text-[var(--sp-ink)] shadow-[var(--sp-shadow-card)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--sp-glass-card-hover)] hover:shadow-[var(--sp-shadow-card-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6ba2ff] focus-visible:ring-offset-4 focus-visible:ring-offset-transparent"
       title={shortcut.name}
       data-shortcut-drop-item="true"
       data-shortcut-id={shortcut.id}
       data-category-id={shortcut.categoryId ?? ''}
       {...pointerProps}
     >
-      <span className="flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-white/70 text-xs font-semibold text-[#344c6b] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+      <span className="flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-[var(--sp-glass-chip)] text-xs font-semibold text-[var(--sp-ink-soft)] shadow-[var(--sp-shadow-chip)]">
         {cardIcon}
       </span>
       <span className="min-w-0 truncate text-sm">{shortcut.name}</span>
@@ -236,6 +245,7 @@ function FolderPreviewIcon({
   onShortcutClick?: (event: MouseEvent<HTMLButtonElement>, shortcut: Shortcut) => void;
 }) {
   const favicon = useFavicon(shortcut.url, shortcut.icon);
+  const glyphClass = needsLightBrandGlyph(shortcut.icon) ? 'shortcut-glyph--ink' : '';
   const openLink = useCallback((event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
     if (onShortcutClick) {
@@ -271,7 +281,7 @@ function FolderPreviewIcon({
           src={favicon}
           alt=""
           draggable={false}
-          className="h-[86%] w-[86%] rounded-md object-contain"
+          className={`h-[86%] w-[86%] rounded-md object-contain ${glyphClass}`}
         />
       ) : (
         <span className="flex h-[86%] w-[86%] items-center justify-center rounded-md bg-white/[0.14] text-sm font-semibold text-white/[0.78]">
@@ -369,6 +379,7 @@ function FolderTile({
 
 function ShortcutDragGhost({ preview }: { preview: ShortcutDragPreview }) {
   const favicon = useFavicon(preview.shortcut.url, preview.shortcut.icon);
+  const glyphClass = needsLightBrandGlyph(preview.shortcut.icon) ? 'shortcut-glyph--ink' : '';
 
   return (
     <div
@@ -380,7 +391,7 @@ function ShortcutDragGhost({ preview }: { preview: ShortcutDragPreview }) {
       }}
     >
       {favicon ? (
-        <img src={favicon} alt="" draggable={false} className="h-[72%] w-[72%] rounded-md object-contain" />
+        <img src={favicon} alt="" draggable={false} className={`h-[72%] w-[72%] rounded-md object-contain ${glyphClass}`} />
       ) : (
         preview.shortcut.name.slice(0, 1)
       )}
@@ -512,8 +523,18 @@ export default function App() {
   const shortcutCategories = useConfigStore((s) => s.config.shortcutCategories);
   const clockConfig = useConfigStore((s) => s.config.clock);
   const pageTitle = useConfigStore((s) => s.config.app.pageTitle);
+  const themeMode = useConfigStore((s) => s.config.app.themeMode ?? 'auto');
+  const background = useConfigStore((s) => s.config.background);
+  const autoSurfaceTheme = resolveSurfaceTheme(background, 'auto');
+  const surfaceTheme = resolveSurfaceTheme(background, themeMode);
+  const isMediaBackdrop = background.type === 'image' || background.type === 'video';
+  const usesSolidGlass = !isMediaBackdrop || themeMode === 'light';
+  const needsThemeScrim = themeMode !== 'auto' && (isMediaBackdrop || surfaceTheme !== autoSurfaceTheme);
+  const clockInk = ensureReadableInk(clockConfig.color, surfaceTheme);
   const { timeStr, dateStr, weekdayStr, lunarDateStr } = useClock();
   const [showSettings, setShowSettings] = useState(false);
+  const [settingsSection, setSettingsSection] = useState('general');
+  const [autoFocusQuickAdd, setAutoFocusQuickAdd] = useState(false);
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [shortcutDragPreview, setShortcutDragPreview] = useState<ShortcutDragPreview | null>(null);
   const [dropTargetId, setDropTargetId] = useState<string | null>(null);
@@ -832,6 +853,17 @@ export default function App() {
     cancelShortcutDrag(event.pointerId);
   }, [cancelShortcutDrag, clearShortcutWindowListeners]);
 
+  const openSettings = useCallback((section: string, focusQuickAdd = false) => {
+    setSettingsSection(section);
+    setAutoFocusQuickAdd(focusQuickAdd);
+    setShowSettings(true);
+  }, []);
+
+  const closeSettings = useCallback(() => {
+    setShowSettings(false);
+    setAutoFocusQuickAdd(false);
+  }, []);
+
   const handleShortcutClick = useCallback((event: MouseEvent<HTMLButtonElement>, shortcut: Shortcut) => {
     if (suppressShortcutClickRef.current === shortcut.id) {
       event.preventDefault();
@@ -872,8 +904,24 @@ export default function App() {
   );
 
   return (
-    <div ref={pageRef} className="relative h-full w-full overflow-hidden text-white">
+    <div
+      ref={pageRef}
+      data-surface-theme={surfaceTheme}
+      data-surface-backdrop={usesSolidGlass ? 'solid' : 'media'}
+      className="relative h-full w-full overflow-hidden text-white"
+    >
       <BackgroundLayer />
+      {needsThemeScrim && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundColor: surfaceTheme === 'dark'
+              ? 'rgba(7, 11, 22, 0.58)'
+              : 'rgba(239, 245, 252, 0.84)',
+          }}
+        />
+      )}
 
       <main className="relative z-10 h-full w-full px-5 py-10">
         <FreeBlock
@@ -890,11 +938,13 @@ export default function App() {
             <div
               className="leading-none"
               style={{
-                color: clockConfig.color,
+                color: clockInk,
                 fontSize: clockConfig.fontSize,
                 fontWeight: clockConfig.fontWeight,
                 letterSpacing: '-0.035em',
-                textShadow: '0 1px 0 rgba(255, 255, 255, 0.32)',
+                textShadow: surfaceTheme === 'dark'
+                  ? '0 2px 8px rgba(0, 0, 0, 0.35)'
+                  : '0 1px 0 rgba(255, 255, 255, 0.32)',
               }}
             >
               {timeStr}
@@ -903,11 +953,11 @@ export default function App() {
               <div
                 className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1"
                 style={{
-                  color: clockConfig.color,
+                  color: clockInk,
                   fontSize: clockConfig.dateFontSize,
                   fontWeight: 500,
                   letterSpacing: '0.01em',
-                  opacity: 0.68,
+                  opacity: surfaceTheme === 'dark' ? 0.76 : 0.68,
                 }}
               >
                 {clockConfig.showDate && <span>{dateStr}</span>}
@@ -926,7 +976,7 @@ export default function App() {
           onMoveEnd={moveFreeItem}
         >
           <div className="h-full w-full">
-            <SearchBar />
+            <SearchBar surfaceTheme={surfaceTheme} />
           </div>
         </FreeBlock>
 
@@ -1027,18 +1077,35 @@ export default function App() {
       {shortcutDragPreview?.dragging && <ShortcutDragGhost preview={shortcutDragPreview} />}
 
       {!showSettings && (
-        <button
-          type="button"
-          onClick={() => setShowSettings(true)}
-          className="fixed bottom-5 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-white/80 bg-white/[0.58] text-[#4d6280] shadow-[0_10px_30px_rgba(45,70,110,0.14),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/80 hover:text-[#1b2b45] hover:shadow-[0_14px_34px_rgba(45,70,110,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6fed]/50"
-          title="设置"
-          aria-label="打开设置"
-        >
-          <Settings size={18} />
-        </button>
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => openSettings('links', true)}
+            className={floatingActionClass}
+            title="快速添加链接"
+            aria-label="快速添加链接"
+          >
+            <Plus size={19} />
+          </button>
+          <button
+            type="button"
+            onClick={() => openSettings('general')}
+            className={floatingActionClass}
+            title="设置"
+            aria-label="打开设置"
+          >
+            <Settings size={18} />
+          </button>
+        </div>
       )}
 
-      {showSettings && <SettingsPanel onClose={() => { setShowSettings(false); void save(); }} />}
+      {showSettings && (
+        <SettingsPanel
+          initialSection={settingsSection}
+          autoFocusQuickAdd={autoFocusQuickAdd}
+          onClose={() => { closeSettings(); void save(); }}
+        />
+      )}
     </div>
   );
 }
